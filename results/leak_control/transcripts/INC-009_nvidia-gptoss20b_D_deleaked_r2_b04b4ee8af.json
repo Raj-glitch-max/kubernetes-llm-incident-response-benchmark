@@ -1,0 +1,41 @@
+{
+  "system": "You are an expert Kubernetes Site Reliability Engineer evaluating a production incident.\nYour goal is to parse the given incident context, logs, events, and describe outputs to determine the root cause.\nYou must ONLY reference the provided evidence. Do NOT use external knowledge.\nYour response MUST be valid JSON conforming to the following structure:\n{\n    \"root_cause_description\": \"Detailed explanation of the failure mode\",\n    \"category_label\": \"One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion\",\n    \"confidence_score\": 0.0 to 1.0,\n    \"evidence_cited\": [\"Exact line from pod logs or events that proves the root cause\"],\n    \"suggested_fix\": \"A concise explanation of how to fix this\",\n    \"kubectl_commands\": [\"kubectl describe pod my-pod\", \"kubectl scale deployment --replicas=3\"]\n}\n",
+  "request_user_content": "{\"alert_name\": \"IncidentAlert\", \"pod_logs\": \"\", \"describe_output\": \"\", \"events\": \"\", \"chaos_metadata\": {\"incident_id\": \"INC-009\", \"timestamp\": \"2026-03-09T05:19:56Z\"}}",
+  "response": {
+    "id": "chatcmpl-ac5e5aaf079311db",
+    "object": "chat.completion",
+    "created": 1785486689,
+    "model": "openai/gpt-oss-20b",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n    \"root_cause_description\": \"Unable to determine the root cause due to lack of provided logs, describe output, and events.\",\n    \"category_label\": \"PodCrashLooping\",\n    \"confidence_score\": 0.1,\n    \"evidence_cited\": [],\n    \"suggested_fix\": \"Collect and review pod logs, describe output, and events to identify the failure mode. Common steps include checking for crash loops, node readiness, network issues, or resource exhaustion.\",\n    \"kubectl_commands\": [\n        \"kubectl describe pod <pod-name>\",\n        \"kubectl logs <pod-name> --previous\",\n        \"kubectl get events --sort-by='.metadata.creationTimestamp'\"\n    ]\n}",
+          "refusal": null,
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "tool_calls": [],
+          "reasoning": "We have no logs, describe_output, events. So cannot determine root cause. We must respond with JSON, but evidence_cited must be empty? We can still provide root_cause_description maybe unknown. But we need to adhere to structure. We can set confidence low. Provide empty evidence array. Suggested fix maybe generic? But we must only reference provided evidence; none. So we can say root cause unknown. Category_label maybe \"Unknown\"? But allowed labels are only those four. We might pick \"ResourceExhaustion\" as default? But no evidence. Might choose \"PodCrashLooping\" if typical. But no logs. I'd set confidence 0.1. Provide empty evidence. Suggested fix generic: check pod logs. Provide kubectl commands maybe describe pod. Provide empty events. Let's craft JSON.",
+          "reasoning_content": "We have no logs, describe_output, events. So cannot determine root cause. We must respond with JSON, but evidence_cited must be empty? We can still provide root_cause_description maybe unknown. But we need to adhere to structure. We can set confidence low. Provide empty evidence array. Suggested fix maybe generic? But we must only reference provided evidence; none. So we can say root cause unknown. Category_label maybe \"Unknown\"? But allowed labels are only those four. We might pick \"ResourceExhaustion\" as default? But no evidence. Might choose \"PodCrashLooping\" if typical. But no logs. I'd set confidence 0.1. Provide empty evidence. Suggested fix generic: check pod logs. Provide kubectl commands maybe describe pod. Provide empty events. Let's craft JSON."
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null,
+        "token_ids": null
+      }
+    ],
+    "service_tier": null,
+    "system_fingerprint": null,
+    "usage": {
+      "prompt_tokens": 307,
+      "total_tokens": 626,
+      "completion_tokens": 319,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "kv_transfer_params": null
+  }
+}

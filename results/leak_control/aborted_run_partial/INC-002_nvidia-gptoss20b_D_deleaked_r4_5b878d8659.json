@@ -1,0 +1,41 @@
+{
+  "system": "You are an expert Kubernetes Site Reliability Engineer evaluating a production incident.\nYour goal is to parse the given incident context, logs, events, and describe outputs to determine the root cause.\nYou must ONLY reference the provided evidence. Do NOT use external knowledge.\nYour response MUST be valid JSON conforming to the following structure:\n{\n    \"root_cause_description\": \"Detailed explanation of the failure mode\",\n    \"category_label\": \"One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion\",\n    \"confidence_score\": 0.0 to 1.0,\n    \"evidence_cited\": [\"Exact line from pod logs or events that proves the root cause\"],\n    \"suggested_fix\": \"A concise explanation of how to fix this\",\n    \"kubectl_commands\": [\"kubectl describe pod my-pod\", \"kubectl scale deployment --replicas=3\"]\n}\n",
+  "request_user_content": "{\"alert_name\": \"IncidentAlert\", \"pod_logs\": \"\", \"describe_output\": \"\", \"events\": \"\", \"chaos_metadata\": {\"incident_id\": \"INC-002\", \"timestamp\": \"2026-03-09T10:40:25Z\"}}",
+  "response": {
+    "id": "chatcmpl-b77d1431bead54ff",
+    "object": "chat.completion",
+    "created": 1785484856,
+    "model": "openai/gpt-oss-20b",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n    \"root_cause_description\": \"Insufficient evidence provided to determine the root cause of the incident.\",\n    \"category_label\": \"PodCrashLooping\",\n    \"confidence_score\": 0.0,\n    \"evidence_cited\": [],\n    \"suggested_fix\": \"Collect comprehensive pod logs, describe output, and events to identify the failure mode.\",\n    \"kubectl_commands\": [\n        \"kubectl logs <pod-name>\",\n        \"kubectl describe pod <pod-name>\",\n        \"kubectl get events --sort-by=.metadata.creationTimestamp\"\n    ]\n}",
+          "refusal": null,
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "tool_calls": [],
+          "reasoning": "We have no logs, describe_output, events. We must only reference provided evidence. But there's none. So we cannot produce root cause. We need to respond with minimal? The instruction says must only reference provided evidence. We have none. So we cannot produce root cause. We could produce empty strings? But we need to produce JSON with fields. We can set confidence 0.0 and evidence_cited empty. But root_cause_description maybe \"Insufficient evidence to determine root cause.\" Provide suggested_fix maybe \"Collect logs, describe output, events.\" But we must not use external knowledge. We can state that no evidence. Let's produce JSON with those fields.",
+          "reasoning_content": "We have no logs, describe_output, events. We must only reference provided evidence. But there's none. So we cannot produce root cause. We need to respond with minimal? The instruction says must only reference provided evidence. We have none. So we cannot produce root cause. We could produce empty strings? But we need to produce JSON with fields. We can set confidence 0.0 and evidence_cited empty. But root_cause_description maybe \"Insufficient evidence to determine root cause.\" Provide suggested_fix maybe \"Collect logs, describe output, events.\" But we must not use external knowledge. We can state that no evidence. Let's produce JSON with those fields."
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null,
+        "token_ids": null
+      }
+    ],
+    "service_tier": null,
+    "system_fingerprint": null,
+    "usage": {
+      "prompt_tokens": 307,
+      "total_tokens": 568,
+      "completion_tokens": 261,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "kv_transfer_params": null
+  }
+}

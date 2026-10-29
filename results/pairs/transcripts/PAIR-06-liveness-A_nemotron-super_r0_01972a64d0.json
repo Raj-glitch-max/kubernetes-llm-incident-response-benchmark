@@ -1,0 +1,66 @@
+{
+  "system": "You are a senior Kubernetes SRE diagnosing a production incident.\n\nDetermine the root cause using ONLY the telemetry provided. Do not rely on prior\nassumptions about which failures are common.\n\nRespond with valid JSON only:\n{\n  \"root_cause_label\": \"<exactly one of: ApplicationDeadlock, ApplicationPanic, ConfigMapMissing, ConfigValueInvalid, ConnectionRefused, CredentialRejected, DNSResolutionFailure, ImageTagNotFound, InitContainerFailure, LivenessProbeMisconfigured, MissingDirectory, NodeSelectorMismatch, OOMKilled, PersistentVolumeClaimMissing, PortBindingConflict, ReadOnlyFilesystem, RegistryAuthFailure, SecretMissing, StorageClassUnavailable, UnschedulableInsufficientCPU, Unknown>\",\n  \"root_cause_description\": \"one or two sentences\",\n  \"confidence_score\": <0.0 to 1.0>,\n  \"evidence_cited\": [\"<verbatim line copied exactly from the telemetry>\", \"...\"]\n}\n\nRules:\n- \"evidence_cited\" must contain EXACT substrings of the supplied telemetry. Copy\n  them character for character. Do not paraphrase or summarise.\n- If the telemetry does not permit a diagnosis, use \"Unknown\" and confidence 0.0.\n",
+  "user": "{\n  \"alert_name\": \"PodCrashLooping\",\n  \"incident_id\": \"PAIR-06-liveness-A\",\n  \"namespace\": \"klrb-pair-06-liveness-a\",\n  \"pod_logs\": \"api server listening on :8080\\nhealth endpoint registered at /health\\n10.244.1.1 - - [01/Aug/2026 19:49:03] code 404, message File not found\\n10.244.1.1 - - [01/Aug/2026 19:49:03] \\\"GET /healthz HTTP/1.1\\\" 404 -\\n\",\n  \"describe_output\": \"Name:             target-app\\nNamespace:        klrb-pair-06-liveness-a\\nPriority:         0\\nService Account:  default\\nNode:             klrb-worker/172.18.0.2\\nStart Time:       Sun, 02 Aug 2026 01:18:58 +0530\\nLabels:           app=target-app\\nAnnotations:      <none>\\nStatus:           Running\\nIP:               10.244.1.69\\nIPs:\\n  IP:  10.244.1.69\\nContainers:\\n  app:\\n    Container ID:  containerd://f46df91438b0d06df345af7bdac69e3e7c2c068c7e95ae595b7e155b0bc67254\\n    Image:         python:3.12-alpine\\n    Image ID:      docker.io/library/import-2026-08-01@sha256:2312616cba508a72fca223882367a605e6502ce875955b3725f00d3803b4ebc6\\n    Port:          <none>\\n    Host Port:     <none>\\n    Command:\\n      sh\\n      -c\\n      echo 'api server listening on :8080'; echo 'health endpoint registered at /health'; python -m http.server 8080\\n    State:          Running\\n      Started:      Sun, 02 Aug 2026 01:18:58 +0530\\n    Ready:          True\\n    Restart Count:  0\\n    Liveness:       http-get http://:8080/healthz delay=5s timeout=1s period=5s #success=1 #failure=1\\n    Environment:    <none>\\n    Mounts:\\n      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-8h5jb (ro)\\nConditions:\\n  Type                        Status\\n  PodReadyToStartContainers   True \\n  Initialized                 True \\n  Ready                       True \\n  ContainersReady             True \\n  PodScheduled                True \\nVolumes:\\n  kube-api-access-8h5jb:\\n    Type:                    Projected (a volume that contains injected data from multiple sources)\\n    TokenExpirationSeconds:  3607\\n    ConfigMapName:           kube-root-ca.crt\\n    Optional:                false\\n    DownwardAPI:             true\\nQoS Class:                   BestEffort\\nNode-Selectors:              klrb-role=workload\\nTolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s\\n                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s\\nEvents:\\n  Type     Reason     Age   From               Message\\n  ----     ------     ----  ----               -------\\n  Normal   Scheduled  8s    default-scheduler  Successfully assigned klrb-pair-06-liveness-a/target-app to klrb-worker\\n  Normal   Pulled     8s    kubelet            spec.containers{app}: Container image \\\"python:3.12-alpine\\\" already present on machine\\n  Normal   Created    8s    kubelet            spec.containers{app}: Created container app\\n  Normal   Started    8s    kubelet            spec.containers{app}: Started container app\\n  Warning  Unhealthy  3s    kubelet            spec.containers{app}: Liveness probe failed: HTTP probe failed with statuscode: 404\\n  Normal   Killing    3s    kubelet            spec.containers{app}: Container app failed liveness probe, will be restarted\\n\",\n  \"events\": \"LAST SEEN   TYPE      REASON      OBJECT           MESSAGE\\n9s          Normal    Scheduled   pod/target-app   Successfully assigned klrb-pair-06-liveness-a/target-app to klrb-worker\\n9s          Normal    Pulled      pod/target-app   Container image \\\"python:3.12-alpine\\\" already present on machine\\n9s          Normal    Created     pod/target-app   Created container app\\n9s          Normal    Started     pod/target-app   Started container app\\n4s          Warning   Unhealthy   pod/target-app   Liveness probe failed: HTTP probe failed with statuscode: 404\\n4s          Normal    Killing     pod/target-app   Container app failed liveness probe, will be restarted\\n\"\n}",
+  "response": {
+    "id": "chatcmpl-0d2a0f97-d59a-4585-87db-c2cb2c525c32",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "content": "{\n  \"root_cause_label\": \"LivenessProbeMisconfigured\",\n  \"root_cause_description\": \"The liveness probe is configured to check /healthz, but the application only exposes a health endpoint at /health, causing the probe to receive 404 responses and repeatedly restart the container.\",\n  \"confidence_score\": 0.95,\n  \"evidence_cited\": [\n    \"Liveness:       http-get http://:8080/healthz delay=5s timeout=1s period=5s #success=1 #failure=1\",\n    \"health endpoint registered at /health\",\n    \"10.244.1.1 - - [01/Aug/2026 19:49:03] \\\"GET /healthz HTTP/1.1\\\" 404 -\"\n  ]\n}",
+          "role": "assistant",
+          "reasoning_content": "We need to determine root cause from telemetry. The pod logs show: \"api server listening on :8080\\nhealth endpoint registered at /health\\n10.244.1.1 - - [01/Aug/2026 19:49:03] code 404, message File not found\\n10.244.1.1 - - [01/Aug/2026 19:49:03] \\\"GET /healthz HTTP/1.1\\\" 404 -\"\n\nSo the app is a simple HTTP server on port 8080, but health endpoint is at /health (as per log). The liveness probe is configured to hit /healthz (as per describe: Liveness: http-get http://:8080/healthz). The app does not have /healthz, only /health. So liveness probe fails with 404, causing container restart. This is a LivenessProbeMisconfigured.\n\nThus root_cause_label: LivenessProbeMisconfigured.\n\nEvidence: need exact lines from telemetry. We have pod_logs line: \"10.244.1.1 - - [01/Aug/2026 19:49:03] \\\"GET /healthz HTTP/1.1\\\" 404 -\". Also describe_output line: \"Liveness:       http-get http://:8080/healthz delay=5s timeout=1s period=5s #success=1 #failure=1\". Also pod_logs line: \"health endpoint registered at /health\". Could cite those.\n\nWe need to output JSON with those exact substrings.\n\nConfidence: high, maybe 0.95.\n\nLet's craft.\n\n"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "created": 1785648952,
+    "model": "nvidia/nemotron-3-super-120b-a12b",
+    "service_tier": null,
+    "system_fingerprint": null,
+    "object": "chat.completion",
+    "usage": {
+      "prompt_tokens": 1534,
+      "completion_tokens": 583,
+      "total_tokens": 2117
+    },
+    "nvext": {
+      "spec_decode": {
+        "enabled": true,
+        "num_speculative_tokens": 3,
+        "method": "mtp",
+        "num_drafts": 168,
+        "num_draft_tokens": 504,
+        "num_accepted_tokens": 416,
+        "num_rejected_tokens": 88,
+        "acceptance_rate": 0.8253968253968254,
+        "acceptance_length": 3.4761904761904763,
+        "accepted_tokens_per_position": [
+          155,
+          141,
+          120
+        ],
+        "draft_tokens_per_position": [
+          168,
+          168,
+          168
+        ],
+        "acceptance_rate_per_position": [
+          0.9226190476190476,
+          0.8392857142857143,
+          0.7142857142857143
+        ]
+      },
+      "scheduler_snapshot": {
+        "num_running_reqs": 6,
+        "num_waiting_reqs": 0
+      },
+      "request_throughput": {
+        "e2e_latency_seconds": 3.4691696166992188,
+        "generation_tokens_per_second": 168.05174275528853,
+        "draft_tokens_per_second": 145.27972272498357
+      }
+    }
+  }
+}

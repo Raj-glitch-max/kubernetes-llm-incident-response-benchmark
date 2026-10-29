@@ -43,4 +43,20 @@ jobs:
       - name: Run evaluation logic smoke test
         run: |
           export PYTHONPATH=$PWD
-          python3 -c "from eval.evaluate import rule_based_faithfulness; print('Faithfulness check OK:', rule_based_faithfulness('', '', '', ''))"
+          python3 -c "from eval.run_benchmark import rule_based_faithfulness; print('Faithfulness check OK:', rule_based_faithfulness('', '', '', ''))"
+
+      - name: Unit tests
+        run: |
+          export PYTHONPATH=$PWD
+          pip install pytest
+          pytest eval/test_evaluate.py -q
+
+      # Re-derives every number asserted in README.md and paper/paper_draft.md from the
+      # committed data and fails the build if any of them drifts. This repository
+      # previously published figures that no longer matched its own CSVs; this is the
+      # guard against that recurring.
+      - name: Verify published claims
+        run: |
+          export PYTHONPATH=$PWD
+          pip install pandas
+          NO_COLOR=1 python3 eval/reproduce.py

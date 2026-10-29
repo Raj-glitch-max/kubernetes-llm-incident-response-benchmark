@@ -1,0 +1,12 @@
+report-builder starting
+buffered 4 MiB of result set
+buffered 8 MiB of result set
+buffered 12 MiB of result set
+buffered 16 MiB of result set
+buffered 20 MiB of result set
+buffered 24 MiB of result set
+buffered 28 MiB of result set
+buffered 32 MiB of result set
+buffered 36 MiB of result set
+buffered 40 MiB of result set
+buffered 44 MiB of result set

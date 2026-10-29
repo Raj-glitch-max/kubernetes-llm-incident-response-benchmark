@@ -1,0 +1,14 @@
+{
+  "incident_id": "PAIR-02-config-B",
+  "pair_id": "PAIR-02-config",
+  "counterfactual_partner": "PAIR-02-config-A",
+  "symptom": "PodStartupFailure",
+  "root_cause_label": "ConfigValueInvalid",
+  "gold_evidence_spans": [
+    {
+      "source": "pod_logs",
+      "text": "ValueError: invalid literal for int() with base 10: 'eight'"
+    }
+  ],
+  "captured_from": "live kind cluster, not authored"
+}

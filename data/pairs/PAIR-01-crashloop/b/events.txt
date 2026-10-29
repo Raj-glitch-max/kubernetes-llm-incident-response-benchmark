@@ -1,0 +1,6 @@
+LAST SEEN   TYPE      REASON      OBJECT           MESSAGE
+5s          Normal    Scheduled   pod/target-app   Successfully assigned klrb-pair-01-crashloop-b/target-app to klrb-worker
+4s          Normal    Pulled      pod/target-app   Container image "python:3.12-alpine" already present on machine
+4s          Normal    Created     pod/target-app   Created container app
+4s          Normal    Started     pod/target-app   Started container app
+3s          Warning   BackOff     pod/target-app   Back-off restarting failed container app in pod target-app_klrb-pair-01-crashloop-b(bc1ac75d-dab2-43a3-bbe9-e1c897b1ccb5)

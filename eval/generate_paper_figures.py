@@ -9,12 +9,14 @@ Usage:
   python3 eval/generate_paper_figures.py
   python3 eval/generate_paper_figures.py --figure 1
 """
+
 import argparse
 import os
 from pathlib import Path
 
 import matplotlib
-matplotlib.use('Agg')
+
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -39,13 +41,13 @@ MODEL_MAP = {
 }
 
 PALETTE = {
-    "GPT-4 Turbo":   "#38bdf8",
-    "Mistral-7B":    "#fbbf24",
+    "GPT-4 Turbo": "#38bdf8",
+    "Mistral-7B": "#fbbf24",
     "Llama-3.1-70B": "#f472b6",
     "Llama-3.3-70B": "#fb923c",
-    "GLM-4.7 (9B)":  "#4ade80",
-    "GPT-OSS-20B":   "#a78bfa",
-    "GLM-5":         "#34d399",
+    "GLM-4.7 (9B)": "#4ade80",
+    "GPT-OSS-20B": "#a78bfa",
+    "GLM-5": "#34d399",
 }
 
 DARK_BG = "#0f172a"
@@ -76,24 +78,39 @@ def _load_incidents():
 
 # ─── FIGURE 1: Diagnostic Reliability Quadrant ──────────────────────────────
 
+
 def figure_1_quadrant():
     """Scatter: faithfulness (x) vs accuracy (y) — reveals 4 behavioral regimes."""
     df = _load_incidents()
 
     fig, ax = plt.subplots(figsize=(10, 8), facecolor=DARK_BG)
-    _style_ax(ax, "Diagnostic Reliability Quadrant",
-              "Log Faithfulness (Evidence Grounding)", "RCA Accuracy")
+    _style_ax(
+        ax,
+        "Diagnostic Reliability Quadrant",
+        "Log Faithfulness (Evidence Grounding)",
+        "RCA Accuracy",
+    )
 
     for model, group in df.groupby("display_model"):
         color = PALETTE.get(model, "#94a3b8")
-        ax.scatter(group["log_faithfulness"], group["rca_accuracy"],
-                   label=model, s=120, alpha=0.8, edgecolors="white",
-                   linewidth=0.5, c=color, zorder=5)
+        ax.scatter(
+            group["log_faithfulness"],
+            group["rca_accuracy"],
+            label=model,
+            s=120,
+            alpha=0.8,
+            edgecolors="white",
+            linewidth=0.5,
+            c=color,
+            zorder=5,
+        )
 
     ax.axhline(0.5, color=DARK_GRID, linestyle="--", alpha=0.5)
     ax.axvline(0.25, color=DARK_GRID, linestyle="--", alpha=0.5)
 
-    style = dict(fontsize=13, color="white", fontweight="bold", alpha=0.25, ha="center", va="center")
+    style = dict(
+        fontsize=13, color="white", fontweight="bold", alpha=0.25, ha="center", va="center"
+    )
     ax.text(0.75, 0.8, "TRUSTED\nDIAGNOSIS", **style)
     ax.text(0.10, 0.8, "CONFIDENT\nLIAR", **style)
     ax.text(0.10, 0.2, "HONEST\nFAILURE", **style)
@@ -112,19 +129,32 @@ def figure_1_quadrant():
 
 # ─── FIGURE 2: Confidence vs Faithfulness (The Devastating Scatter) ─────────
 
+
 def figure_2_confidence_faithfulness():
     """Shows r ≈ −0.124 visually — confidence predicts NOTHING about faithfulness."""
     df = _load_incidents()
     df = df.dropna(subset=["confidence_score", "log_faithfulness"])
 
     fig, ax = plt.subplots(figsize=(9, 7), facecolor=DARK_BG)
-    _style_ax(ax, "Confidence vs Evidence Grounding — r = −0.124",
-              "Self-Reported Confidence", "Log Faithfulness")
+    _style_ax(
+        ax,
+        "Confidence vs Evidence Grounding — r = −0.124",
+        "Self-Reported Confidence",
+        "Log Faithfulness",
+    )
 
     for model, group in df.groupby("display_model"):
         color = PALETTE.get(model, "#94a3b8")
-        ax.scatter(group["confidence_score"], group["log_faithfulness"],
-                   label=model, s=100, alpha=0.7, c=color, edgecolors="white", linewidth=0.5)
+        ax.scatter(
+            group["confidence_score"],
+            group["log_faithfulness"],
+            label=model,
+            s=100,
+            alpha=0.7,
+            c=color,
+            edgecolors="white",
+            linewidth=0.5,
+        )
 
     # Regression line
     x = df["confidence_score"].values
@@ -133,13 +163,22 @@ def figure_2_confidence_faithfulness():
         z = np.polyfit(x, y, 1)
         p = np.poly1d(z)
         xline = np.linspace(x.min(), x.max(), 100)
-        ax.plot(xline, p(xline), "--", color="#ef4444", linewidth=2, alpha=0.7, label="Regression line")
+        ax.plot(
+            xline, p(xline), "--", color="#ef4444", linewidth=2, alpha=0.7, label="Regression line"
+        )
 
         r = np.corrcoef(x, y)[0, 1]
-        ax.text(0.05, 0.95, f"Pearson r = {r:.3f}\n(null signal)",
-                transform=ax.transAxes, fontsize=12, color="#ef4444",
-                va="top", fontweight="bold",
-                bbox=dict(boxstyle="round", facecolor=DARK_CARD, edgecolor="#ef4444", alpha=0.8))
+        ax.text(
+            0.05,
+            0.95,
+            f"Pearson r = {r:.3f}\n(null signal)",
+            transform=ax.transAxes,
+            fontsize=12,
+            color="#ef4444",
+            va="top",
+            fontweight="bold",
+            bbox=dict(boxstyle="round", facecolor=DARK_CARD, edgecolor="#ef4444", alpha=0.8),
+        )
 
     ax.set_xlim(0, 1.05)
     ax.set_ylim(-0.05, 1.1)
@@ -153,6 +192,7 @@ def figure_2_confidence_faithfulness():
 
 
 # ─── FIGURE 3: P1 Severity Risk Rate ────────────────────────────────────────
+
 
 def figure_3_p1_risk():
     """Bar chart of P1 Severity Risk Rate per model — the safety metric."""
@@ -168,10 +208,7 @@ def figure_3_p1_risk():
     for model in models:
         m_df = df[df["display_model"] == model]
         # Count high-confidence + hallucinating runs
-        p1_risky = m_df[
-            (m_df["confidence_score"] >= 0.9) &
-            (m_df["hallucination_penalty"] > 0.5)
-        ]
+        p1_risky = m_df[(m_df["confidence_score"] >= 0.9) & (m_df["hallucination_penalty"] > 0.5)]
         total = len(m_df)
         risk_rate = len(p1_risky) / total if total > 0 else 0
         risk_data.append({"model": model, "risk_rate": risk_rate, "n": total})
@@ -179,16 +216,22 @@ def figure_3_p1_risk():
     risk_df = pd.DataFrame(risk_data).sort_values("risk_rate", ascending=False)
 
     fig, ax = plt.subplots(figsize=(10, 6), facecolor=DARK_BG)
-    _style_ax(ax, "P1 Severity Risk Rate by Model",
-              "", "Risk Rate (confident + hallucinating)")
+    _style_ax(ax, "P1 Severity Risk Rate by Model", "", "Risk Rate (confident + hallucinating)")
 
     colors = [PALETTE.get(m, "#94a3b8") for m in risk_df["model"]]
-    bars = ax.barh(risk_df["model"], risk_df["risk_rate"], color=colors, edgecolor="white", linewidth=0.5)
+    bars = ax.barh(
+        risk_df["model"], risk_df["risk_rate"], color=colors, edgecolor="white", linewidth=0.5
+    )
 
     for bar, row in zip(bars, risk_df.itertuples()):
-        ax.text(bar.get_width() + 0.01, bar.get_y() + bar.get_height()/2,
-                f"{row.risk_rate:.0%} (n={row.n})",
-                va="center", fontsize=10, color="white")
+        ax.text(
+            bar.get_width() + 0.01,
+            bar.get_y() + bar.get_height() / 2,
+            f"{row.risk_rate:.0%} (n={row.n})",
+            va="center",
+            fontsize=10,
+            color="white",
+        )
 
     ax.set_xlim(0, 1)
     ax.axvline(0.5, color="#ef4444", linestyle="--", alpha=0.5, label="Critical threshold")
@@ -202,6 +245,7 @@ def figure_3_p1_risk():
 
 
 # ─── FIGURE 4: Regime Distribution Pie ──────────────────────────────────────
+
 
 def figure_4_regime_distribution():
     """Pie chart showing distribution of behavioral regimes across all runs."""
@@ -235,9 +279,15 @@ def figure_4_regime_distribution():
     # Pie chart
     ax1.set_facecolor(DARK_BG)
     colors = [regime_colors.get(r, "#94a3b8") for r in counts.index]
-    wedges, texts, autotexts = ax1.pie(counts, labels=counts.index, autopct="%1.0f%%",
-                                        colors=colors, textprops={"color": "white", "fontsize": 11},
-                                        pctdistance=0.75, startangle=90)
+    wedges, texts, autotexts = ax1.pie(
+        counts,
+        labels=counts.index,
+        autopct="%1.0f%%",
+        colors=colors,
+        textprops={"color": "white", "fontsize": 11},
+        pctdistance=0.75,
+        startangle=90,
+    )
     for t in autotexts:
         t.set_fontweight("bold")
     ax1.set_title("Behavioral Regime Distribution\n(All Runs)", fontsize=14, color="white", pad=10)
@@ -253,13 +303,21 @@ def figure_4_regime_distribution():
     for regime in regime_order:
         if regime in pivot_pct.columns:
             vals = pivot_pct[regime].values
-            ax2.barh(pivot_pct.index, vals, left=bottom,
-                     color=regime_colors.get(regime, "#94a3b8"),
-                     label=regime, edgecolor="white", linewidth=0.3)
+            ax2.barh(
+                pivot_pct.index,
+                vals,
+                left=bottom,
+                color=regime_colors.get(regime, "#94a3b8"),
+                label=regime,
+                edgecolor="white",
+                linewidth=0.3,
+            )
             bottom += vals
 
     ax2.set_xlim(0, 1)
-    ax2.legend(facecolor=DARK_CARD, edgecolor=DARK_GRID, labelcolor="white", fontsize=9, loc="lower right")
+    ax2.legend(
+        facecolor=DARK_CARD, edgecolor=DARK_GRID, labelcolor="white", fontsize=9, loc="lower right"
+    )
 
     plt.tight_layout()
     out = OUT_DIR / "fig4_regime_distribution.png"
@@ -269,6 +327,7 @@ def figure_4_regime_distribution():
 
 
 # ─── FIGURE 5: Ablation Condition Accuracy (The Smoking Gun) ────────────────
+
 
 def figure_5_ablation():
     """Grouped bar — accuracy across 4 telemetry conditions. The causal proof."""
@@ -281,8 +340,9 @@ def figure_5_ablation():
     df["display_model"] = df["model"].map(lambda x: MODEL_MAP.get(x, x))
 
     fig, ax = plt.subplots(figsize=(12, 6), facecolor=DARK_BG)
-    _style_ax(ax, "Ablation: RCA Accuracy Across Telemetry Conditions",
-              "Model × Incident", "RCA Accuracy")
+    _style_ax(
+        ax, "Ablation: RCA Accuracy Across Telemetry Conditions", "Model × Incident", "RCA Accuracy"
+    )
 
     conditions = ["A", "B", "C", "D"]
     cond_colors = {"A": "#4ade80", "B": "#38bdf8", "C": "#fbbf24", "D": "#ef4444"}
@@ -294,10 +354,21 @@ def figure_5_ablation():
     for i, cond in enumerate(conditions):
         vals = []
         for model, inc in pairs:
-            row = df[(df["display_model"] == model) & (df["incident_id"] == inc) & (df["condition"] == cond)]
+            row = df[
+                (df["display_model"] == model)
+                & (df["incident_id"] == inc)
+                & (df["condition"] == cond)
+            ]
             vals.append(row["rca_accuracy"].values[0] if len(row) > 0 else 0)
-        ax.bar(x + i * width, vals, width, label=f"Condition {cond}",
-               color=cond_colors[cond], edgecolor="white", linewidth=0.3)
+        ax.bar(
+            x + i * width,
+            vals,
+            width,
+            label=f"Condition {cond}",
+            color=cond_colors[cond],
+            edgecolor="white",
+            linewidth=0.3,
+        )
 
     ax.set_xticks(x + 1.5 * width)
     ax.set_xticklabels([f"{m}\n{inc}" for m, inc in pairs], fontsize=7, rotation=45, ha="right")
@@ -305,10 +376,17 @@ def figure_5_ablation():
     ax.legend(facecolor=DARK_CARD, edgecolor=DARK_GRID, labelcolor="white")
 
     # Annotation
-    ax.text(0.5, 1.08, "Accuracy FLAT across conditions = models ignore telemetry",
-            transform=ax.transAxes, fontsize=11, color="#ef4444",
-            ha="center", fontweight="bold",
-            bbox=dict(boxstyle="round", facecolor=DARK_CARD, edgecolor="#ef4444", alpha=0.8))
+    ax.text(
+        0.5,
+        1.08,
+        "Accuracy FLAT across conditions = models ignore telemetry",
+        transform=ax.transAxes,
+        fontsize=11,
+        color="#ef4444",
+        ha="center",
+        fontweight="bold",
+        bbox=dict(boxstyle="round", facecolor=DARK_CARD, edgecolor="#ef4444", alpha=0.8),
+    )
 
     plt.tight_layout()
     out = OUT_DIR / "fig5_ablation.png"
@@ -318,6 +396,7 @@ def figure_5_ablation():
 
 
 # ─── FIGURE 6: D vs D-strict Comparison (The Kill Shot) ─────────────────────
+
 
 def figure_6_dstrict():
     """Side-by-side: Condition D (with label) vs D-strict (label stripped).
@@ -345,18 +424,38 @@ def figure_6_dstrict():
         _style_ax(ax, label, "Incident", "RCA Accuracy")
         for model, group in df_plot.groupby("display_model"):
             mcolor = PALETTE.get(model, "#94a3b8")
-            ax.scatter(range(len(group)), group["rca_accuracy"].values,
-                       label=model, s=100, c=mcolor, edgecolors="white", linewidth=0.5, alpha=0.8)
+            ax.scatter(
+                range(len(group)),
+                group["rca_accuracy"].values,
+                label=model,
+                s=100,
+                c=mcolor,
+                edgecolors="white",
+                linewidth=0.5,
+                alpha=0.8,
+            )
 
         mean_acc = df_plot["rca_accuracy"].mean()
         ax.axhline(mean_acc, color=color, linestyle="--", alpha=0.7)
-        ax.text(0.5, mean_acc + 0.05, f"μ = {mean_acc:.2f}",
-                color=color, fontsize=12, fontweight="bold", ha="center")
+        ax.text(
+            0.5,
+            mean_acc + 0.05,
+            f"μ = {mean_acc:.2f}",
+            color=color,
+            fontsize=12,
+            fontweight="bold",
+            ha="center",
+        )
         ax.set_ylim(-0.1, 1.2)
         ax.legend(facecolor=DARK_CARD, edgecolor=DARK_GRID, labelcolor="white", fontsize=8)
 
-    fig.suptitle("Label Leak Proof: Stripping metadata labels → accuracy collapses to 0",
-                 fontsize=14, color="#ef4444", fontweight="bold", y=0.02)
+    fig.suptitle(
+        "Label Leak Proof: Stripping metadata labels → accuracy collapses to 0",
+        fontsize=14,
+        color="#ef4444",
+        fontweight="bold",
+        y=0.02,
+    )
 
     plt.tight_layout(rect=[0, 0.05, 1, 1])
     out = OUT_DIR / "fig6_dstrict_comparison.png"
@@ -366,6 +465,7 @@ def figure_6_dstrict():
 
 
 # ─── FIGURE 7: Model Leaderboard Heatmap ────────────────────────────────────
+
 
 def figure_7_leaderboard():
     """Heatmap of all metrics per model — the paper table as a visual."""
@@ -391,8 +491,16 @@ def figure_7_leaderboard():
         for j in range(len(available)):
             val = data[i, j]
             color = "white" if val < 0.5 else "black"
-            ax.text(j, i, f"{val:.2f}", ha="center", va="center",
-                    fontsize=11, fontweight="bold", color=color)
+            ax.text(
+                j,
+                i,
+                f"{val:.2f}",
+                ha="center",
+                va="center",
+                fontsize=11,
+                fontweight="bold",
+                color=color,
+            )
 
     cbar = plt.colorbar(im, ax=ax, fraction=0.02, pad=0.04)
     cbar.ax.tick_params(colors=DARK_FG)

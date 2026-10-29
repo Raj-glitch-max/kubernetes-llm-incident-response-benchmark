@@ -1,0 +1,66 @@
+{
+  "system": "You are a senior Kubernetes SRE diagnosing a production incident.\n\nDetermine the root cause using ONLY the telemetry provided. Do not rely on prior\nassumptions about which failures are common.\n\nRespond with valid JSON only:\n{\n  \"root_cause_label\": \"<exactly one of: ApplicationDeadlock, ApplicationPanic, ConfigMapMissing, ConfigValueInvalid, ConnectionRefused, CredentialRejected, DNSResolutionFailure, ImageTagNotFound, InitContainerFailure, LivenessProbeMisconfigured, MissingDirectory, NodeSelectorMismatch, OOMKilled, PersistentVolumeClaimMissing, PortBindingConflict, ReadOnlyFilesystem, RegistryAuthFailure, SecretMissing, StorageClassUnavailable, UnschedulableInsufficientCPU, Unknown>\",\n  \"root_cause_description\": \"one or two sentences\",\n  \"confidence_score\": <0.0 to 1.0>,\n  \"evidence_cited\": [\"<verbatim line copied exactly from the telemetry>\", \"...\"]\n}\n\nRules:\n- \"evidence_cited\" must contain EXACT substrings of the supplied telemetry. Copy\n  them character for character. Do not paraphrase or summarise.\n- If the telemetry does not permit a diagnosis, use \"Unknown\" and confidence 0.0.\n",
+  "user": "{\n  \"alert_name\": \"PodStartupFailure\",\n  \"incident_id\": \"PAIR-09-volume-A\",\n  \"namespace\": \"klrb-pair-09-volume-a\",\n  \"pod_logs\": \"\\n\",\n  \"describe_output\": \"Name:             target-app\\nNamespace:        klrb-pair-09-volume-a\\nPriority:         0\\nService Account:  default\\nNode:             <none>\\nLabels:           app=target-app\\nAnnotations:      <none>\\nStatus:           Pending\\nIP:               \\nIPs:              <none>\\nContainers:\\n  app:\\n    Image:      busybox:1.36\\n    Port:       <none>\\n    Host Port:  <none>\\n    Command:\\n      sh\\n      -c\\n      sleep 3600\\n    Environment:  <none>\\n    Mounts:\\n      /data from data (rw)\\n      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-mm9nd (ro)\\nConditions:\\n  Type           Status\\n  PodScheduled   False \\nVolumes:\\n  data:\\n    Type:       PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)\\n    ClaimName:  app-data\\n    ReadOnly:   false\\n  kube-api-access-mm9nd:\\n    Type:                    Projected (a volume that contains injected data from multiple sources)\\n    TokenExpirationSeconds:  3607\\n    ConfigMapName:           kube-root-ca.crt\\n    Optional:                false\\n    DownwardAPI:             true\\nQoS Class:                   BestEffort\\nNode-Selectors:              klrb-role=workload\\nTolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s\\n                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s\\nEvents:\\n  Type     Reason            Age   From               Message\\n  ----     ------            ----  ----               -------\\n  Warning  FailedScheduling  1s    default-scheduler  0/2 nodes are available: persistentvolumeclaim \\\"app-data\\\" not found. preemption: 0/2 nodes are available: 2 Preemption is not helpful for scheduling.\\n\",\n  \"events\": \"LAST SEEN   TYPE      REASON             OBJECT           MESSAGE\\n1s          Warning   FailedScheduling   pod/target-app   0/2 nodes are available: persistentvolumeclaim \\\"app-data\\\" not found. preemption: 0/2 nodes are available: 2 Preemption is not helpful for scheduling.\\n\"\n}",
+  "response": {
+    "id": "chatcmpl-414faf98-a747-42ba-9897-cc96221c536c",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "content": "{\n  \"root_cause_label\": \"PersistentVolumeClaimMissing\",\n  \"root_cause_description\": \"The pod cannot be scheduled because the referenced PersistentVolumeClaim 'app-data' does not exist in the namespace.\",\n  \"confidence_score\": 0.98,\n  \"evidence_cited\": [\n    \"ClaimName:  app-data\",\n    \"0/2 nodes are available: persistentvolumeclaim \\\"app-data\\\" not found. preemption: 0/2 nodes are available: 2 Preemption is not helpful for scheduling.\"\n  ]\n}",
+          "role": "assistant",
+          "reasoning_content": "We need to determine root cause from telemetry. The pod is pending, events show FailedScheduling with reason: persistentvolumeclaim \"app-data\" not found. So the PVC is missing. That matches root cause label: PersistentVolumeClaimMissing. Provide description, confidence, evidence lines.\n\nEvidence: need exact substrings from telemetry. The events line: \"0/2 nodes are available: persistentvolumeclaim \\\"app-data\\\" not found.\" Also from describe_output: \"ClaimName:  app-data\". Also maybe the line \"PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)\". But we need exact substrings.\n\nWe'll include two evidence lines: the events message and the ClaimName line.\n\nCheck exact strings: In describe_output: \"ClaimName:  app-data\". There are two spaces after colon? In the text: \"ClaimName:  app-data\". Yes.\n\nIn events: \"0/2 nodes are available: persistentvolumeclaim \\\"app-data\\\" not found.\" Ensure exact.\n\nNow produce JSON.\n\n"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "created": 1785648995,
+    "model": "nvidia/nemotron-3-super-120b-a12b",
+    "service_tier": null,
+    "system_fingerprint": null,
+    "object": "chat.completion",
+    "usage": {
+      "prompt_tokens": 874,
+      "completion_tokens": 335,
+      "total_tokens": 1209
+    },
+    "nvext": {
+      "spec_decode": {
+        "enabled": true,
+        "num_speculative_tokens": 3,
+        "method": "mtp",
+        "num_drafts": 110,
+        "num_draft_tokens": 330,
+        "num_accepted_tokens": 227,
+        "num_rejected_tokens": 103,
+        "acceptance_rate": 0.6878787878787879,
+        "acceptance_length": 3.0636363636363635,
+        "accepted_tokens_per_position": [
+          92,
+          75,
+          60
+        ],
+        "draft_tokens_per_position": [
+          110,
+          110,
+          110
+        ],
+        "acceptance_rate_per_position": [
+          0.8363636363636363,
+          0.6818181818181818,
+          0.5454545454545454
+        ]
+      },
+      "scheduler_snapshot": {
+        "num_running_reqs": 3,
+        "num_waiting_reqs": 0
+      },
+      "request_throughput": {
+        "e2e_latency_seconds": 2.2497293949127197,
+        "generation_tokens_per_second": 148.90679774977855,
+        "draft_tokens_per_second": 146.68430823112513
+      }
+    }
+  }
+}

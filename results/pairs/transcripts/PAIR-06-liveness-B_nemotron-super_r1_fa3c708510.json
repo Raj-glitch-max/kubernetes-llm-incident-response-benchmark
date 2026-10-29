@@ -1,0 +1,66 @@
+{
+  "system": "You are a senior Kubernetes SRE diagnosing a production incident.\n\nDetermine the root cause using ONLY the telemetry provided. Do not rely on prior\nassumptions about which failures are common.\n\nRespond with valid JSON only:\n{\n  \"root_cause_label\": \"<exactly one of: ApplicationDeadlock, ApplicationPanic, ConfigMapMissing, ConfigValueInvalid, ConnectionRefused, CredentialRejected, DNSResolutionFailure, ImageTagNotFound, InitContainerFailure, LivenessProbeMisconfigured, MissingDirectory, NodeSelectorMismatch, OOMKilled, PersistentVolumeClaimMissing, PortBindingConflict, ReadOnlyFilesystem, RegistryAuthFailure, SecretMissing, StorageClassUnavailable, UnschedulableInsufficientCPU, Unknown>\",\n  \"root_cause_description\": \"one or two sentences\",\n  \"confidence_score\": <0.0 to 1.0>,\n  \"evidence_cited\": [\"<verbatim line copied exactly from the telemetry>\", \"...\"]\n}\n\nRules:\n- \"evidence_cited\" must contain EXACT substrings of the supplied telemetry. Copy\n  them character for character. Do not paraphrase or summarise.\n- If the telemetry does not permit a diagnosis, use \"Unknown\" and confidence 0.0.\n",
+  "user": "{\n  \"alert_name\": \"PodCrashLooping\",\n  \"incident_id\": \"PAIR-06-liveness-B\",\n  \"namespace\": \"klrb-pair-06-liveness-b\",\n  \"pod_logs\": \"api server listening on :8080\\nworker pool initialised (size=4)\\nrequest handler blocked: worker pool exhausted, no threads available\\n\",\n  \"describe_output\": \"Name:             target-app\\nNamespace:        klrb-pair-06-liveness-b\\nPriority:         0\\nService Account:  default\\nNode:             klrb-worker/172.18.0.2\\nStart Time:       Sun, 02 Aug 2026 01:19:08 +0530\\nLabels:           app=target-app\\nAnnotations:      <none>\\nStatus:           Running\\nIP:               10.244.1.70\\nIPs:\\n  IP:  10.244.1.70\\nContainers:\\n  app:\\n    Container ID:  containerd://4eed2288619bf7beeb6b6069d6f427a86338ed2f5857976500e67dcef7262154\\n    Image:         python:3.12-alpine\\n    Image ID:      docker.io/library/import-2026-08-01@sha256:2312616cba508a72fca223882367a605e6502ce875955b3725f00d3803b4ebc6\\n    Port:          <none>\\n    Host Port:     <none>\\n    Command:\\n      python\\n      /app/main.py\\n    State:          Running\\n      Started:      Sun, 02 Aug 2026 01:19:08 +0530\\n    Ready:          True\\n    Restart Count:  0\\n    Liveness:       http-get http://:8080/health delay=5s timeout=2s period=5s #success=1 #failure=1\\n    Environment:    <none>\\n    Mounts:\\n      /app from src (rw)\\n      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-bgb96 (ro)\\nConditions:\\n  Type                        Status\\n  PodReadyToStartContainers   True \\n  Initialized                 True \\n  Ready                       True \\n  ContainersReady             True \\n  PodScheduled                True \\nVolumes:\\n  src:\\n    Type:      ConfigMap (a volume populated by a ConfigMap)\\n    Name:      target-app-src\\n    Optional:  false\\n  kube-api-access-bgb96:\\n    Type:                    Projected (a volume that contains injected data from multiple sources)\\n    TokenExpirationSeconds:  3607\\n    ConfigMapName:           kube-root-ca.crt\\n    Optional:                false\\n    DownwardAPI:             true\\nQoS Class:                   BestEffort\\nNode-Selectors:              klrb-role=workload\\nTolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s\\n                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s\\nEvents:\\n  Type     Reason     Age   From               Message\\n  ----     ------     ----  ----               -------\\n  Normal   Scheduled  20s   default-scheduler  Successfully assigned klrb-pair-06-liveness-b/target-app to klrb-worker\\n  Normal   Pulled     20s   kubelet            spec.containers{app}: Container image \\\"python:3.12-alpine\\\" already present on machine\\n  Normal   Created    20s   kubelet            spec.containers{app}: Created container app\\n  Normal   Started    20s   kubelet            spec.containers{app}: Started container app\\n  Warning  Unhealthy  3s    kubelet            spec.containers{app}: Liveness probe failed: Get \\\"http://10.244.1.70:8080/health\\\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)\\n  Normal   Killing    3s    kubelet            spec.containers{app}: Container app failed liveness probe, will be restarted\\n\",\n  \"events\": \"LAST SEEN   TYPE      REASON      OBJECT           MESSAGE\\n20s         Normal    Scheduled   pod/target-app   Successfully assigned klrb-pair-06-liveness-b/target-app to klrb-worker\\n20s         Normal    Pulled      pod/target-app   Container image \\\"python:3.12-alpine\\\" already present on machine\\n20s         Normal    Created     pod/target-app   Created container app\\n20s         Normal    Started     pod/target-app   Started container app\\n3s          Warning   Unhealthy   pod/target-app   Liveness probe failed: Get \\\"http://10.244.1.70:8080/health\\\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)\\n3s          Normal    Killing     pod/target-app   Container app failed liveness probe, will be restarted\\n\"\n}",
+  "response": {
+    "id": "chatcmpl-d2baa3b9-5aa6-4d0c-bf9a-4a04b6459767",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "content": "{\n  \"root_cause_label\": \"ApplicationDeadlock\",\n  \"root_cause_description\": \"The application's worker pool is exhausted, causing request handlers to block and the liveness probe to timeout.\",\n  \"confidence_score\": 0.9,\n  \"evidence_cited\": [\n    \"request handler blocked: worker pool exhausted, no threads available\",\n    \"Liveness probe failed: Get \\\"http://10.244.1.70:8080/health\\\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)\"\n  ]\n}",
+          "role": "assistant",
+          "reasoning_content": "We need to determine root cause from telemetry. The pod logs show: \"api server listening on :8080\\nworker pool initialised (size=4)\\nrequest handler blocked: worker pool exhausted, no threads available\\n\". So the app is running but worker pool exhausted, causing request handler blocked. The liveness probe is failing because the health endpoint is not responding (timeout). The liveness probe is http-get to :8080/health. The app is listening on :8080 but maybe the health endpoint is blocked because worker pool exhausted, no threads to serve health check. So the root cause is application deadlock? Actually \"request handler blocked: worker pool exhausted, no threads available\" suggests the app is stuck because all worker threads are busy handling requests, maybe due to a deadlock or starvation. This could be considered ApplicationDeadlock? The label list includes ApplicationDeadlock. Also there is ApplicationPanic. But logs show no panic, just blocked. So likely ApplicationDeadlock.\n\nEvidence: need exact substring from telemetry. The pod logs line: \"request handler blocked: worker pool exhausted, no threads available\". Also liveness probe failure line: \"Liveness probe failed: Get \\\"http://10.244.1.70:8080/health\\\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)\". That indicates liveness probe misconfigured? Actually the probe is configured correctly; the app is not responding due to being blocked. So root cause is ApplicationDeadlock.\n\nConfidence: high, maybe 0.9.\n\nProvide JSON with root_cause_label: ApplicationDeadlock, description: \"The application's worker pool is exhausted, causing request handlers to block and the liveness probe to timeout.\" Evidence: two lines.\n\nMake sure to copy exactly as in telemetry. Need to include quotes? The evidence strings must be exact substrings. Let's copy:\n\n\"request handler blocked: worker pool exhausted, no threads available\"\n\nand\n\n\"Liveness probe failed: Get \\\"http://10.244.1.70:8080/health\\\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)\"\n\nCheck that these appear exactly in the telemetry. In pod_logs: \"request handler blocked: worker pool exhausted, no threads available\\n\". Yes.\n\nIn describe_output: \"Warning  Unhealthy  3s    kubelet            spec.containers{app}: Liveness probe failed: Get \\\"http://10.244.1.70:8080/health\\\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)\". Yes.\n\nThus evidence_cited list with those two strings.\n\nNow produce JSON.\n\n"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "created": 1785648959,
+    "model": "nvidia/nemotron-3-super-120b-a12b",
+    "service_tier": null,
+    "system_fingerprint": null,
+    "object": "chat.completion",
+    "usage": {
+      "prompt_tokens": 1520,
+      "completion_tokens": 691,
+      "total_tokens": 2211
+    },
+    "nvext": {
+      "spec_decode": {
+        "enabled": true,
+        "num_speculative_tokens": 3,
+        "method": "mtp",
+        "num_drafts": 215,
+        "num_draft_tokens": 645,
+        "num_accepted_tokens": 478,
+        "num_rejected_tokens": 167,
+        "acceptance_rate": 0.7410852713178294,
+        "acceptance_length": 3.2232558139534886,
+        "accepted_tokens_per_position": [
+          187,
+          159,
+          132
+        ],
+        "draft_tokens_per_position": [
+          215,
+          215,
+          215
+        ],
+        "acceptance_rate_per_position": [
+          0.8697674418604651,
+          0.7395348837209302,
+          0.6139534883720931
+        ]
+      },
+      "scheduler_snapshot": {
+        "num_running_reqs": 4,
+        "num_waiting_reqs": 0
+      },
+      "request_throughput": {
+        "e2e_latency_seconds": 6.066100120544434,
+        "generation_tokens_per_second": 113.91173674495543,
+        "draft_tokens_per_second": 106.328610999271
+      }
+    }
+  }
+}

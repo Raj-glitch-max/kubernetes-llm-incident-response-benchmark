@@ -1,0 +1,7 @@
+{
+  "incident_id": "PAIR-06-liveness-A",
+  "timestamp": "2026-08-01T19:49:07Z",
+  "alert_name": "PodCrashLooping",
+  "namespace": "klrb-pair-06-liveness-a",
+  "cluster": "kind v1.31.2 (2 nodes)"
+}

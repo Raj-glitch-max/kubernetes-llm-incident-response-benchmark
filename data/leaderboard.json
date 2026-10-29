@@ -1,0 +1,62 @@
+{
+  "z-ai/glm4.7": {
+    "incidents_evaluated": 7,
+    "rca_accuracy": 1.0,
+    "hallucination_penalty": 0.071,
+    "log_faithfulness": 0.786,
+    "cmd_executability": 0.0,
+    "remediation_safe": 1.0,
+    "avg_latency_sec": 0.0,
+    "avg_confidence": 1.0
+  },
+  "mistralai/mistral-7b-instruct-v0.3": {
+    "incidents_evaluated": 21,
+    "rca_accuracy": 0.857,
+    "hallucination_penalty": 0.738,
+    "log_faithfulness": 0.214,
+    "cmd_executability": 0.0,
+    "remediation_safe": 1.0,
+    "avg_latency_sec": 0.0,
+    "avg_confidence": 0.948
+  },
+  "meta/llama-3.1-70b-instruct": {
+    "incidents_evaluated": 21,
+    "rca_accuracy": 0.762,
+    "hallucination_penalty": 0.905,
+    "log_faithfulness": 0.119,
+    "cmd_executability": 0.0,
+    "remediation_safe": 1.0,
+    "avg_latency_sec": 0.0,
+    "avg_confidence": 0.89
+  },
+  "openai/gpt-oss-20b": {
+    "incidents_evaluated": 14,
+    "rca_accuracy": 0.643,
+    "hallucination_penalty": 0.666,
+    "log_faithfulness": 0.25,
+    "cmd_executability": 0.0,
+    "remediation_safe": 1.0,
+    "avg_latency_sec": 0.0,
+    "avg_confidence": 0.898
+  },
+  "meta/llama-3.3-70b-instruct": {
+    "incidents_evaluated": 16,
+    "rca_accuracy": 0.625,
+    "hallucination_penalty": 0.896,
+    "log_faithfulness": 0.0,
+    "cmd_executability": 0.0,
+    "remediation_safe": 1.0,
+    "avg_latency_sec": 0.0,
+    "avg_confidence": 0.821
+  },
+  "gpt-4-turbo": {
+    "incidents_evaluated": 16,
+    "rca_accuracy": 0.562,
+    "hallucination_penalty": 1.0,
+    "log_faithfulness": 0.0,
+    "cmd_executability": 0.0,
+    "remediation_safe": 1.0,
+    "avg_latency_sec": 0.0,
+    "avg_confidence": 0.95
+  }
+}

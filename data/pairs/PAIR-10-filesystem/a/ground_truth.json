@@ -1,0 +1,14 @@
+{
+  "incident_id": "PAIR-10-filesystem-A",
+  "pair_id": "PAIR-10-filesystem",
+  "counterfactual_partner": "PAIR-10-filesystem-B",
+  "symptom": "PodCrashLooping",
+  "root_cause_label": "ReadOnlyFilesystem",
+  "gold_evidence_spans": [
+    {
+      "source": "pod_logs",
+      "text": "OSError: [Errno 30] Read-only file system: '/var/log/audit-events.log'"
+    }
+  ],
+  "captured_from": "live kind cluster, not authored"
+}

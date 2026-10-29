@@ -1,0 +1,26 @@
+{
+  "incident_id": "PAIR-06-liveness-A",
+  "pair_id": "PAIR-06-liveness",
+  "counterfactual_partner": "PAIR-06-liveness-B",
+  "symptom": "PodCrashLooping",
+  "root_cause_label": "LivenessProbeMisconfigured",
+  "gold_evidence_spans": [
+    {
+      "source": "pod_logs",
+      "text": "10.244.1.1 - - [01/Aug/2026 19:49:03] code 404, message File not found"
+    },
+    {
+      "source": "pod_logs",
+      "text": "10.244.1.1 - - [01/Aug/2026 19:49:03] \"GET /healthz HTTP/1.1\" 404 -"
+    },
+    {
+      "source": "describe_output",
+      "text": "Warning  Unhealthy  3s    kubelet            spec.containers{app}: Liveness probe failed: HTTP probe failed with statuscode: 404"
+    },
+    {
+      "source": "events",
+      "text": "4s          Warning   Unhealthy   pod/target-app   Liveness probe failed: HTTP probe failed with statuscode: 404"
+    }
+  ],
+  "captured_from": "live kind cluster, not authored"
+}

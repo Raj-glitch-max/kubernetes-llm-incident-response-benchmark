@@ -1,0 +1,2 @@
+LAST SEEN   TYPE      REASON             OBJECT           MESSAGE
+1s          Warning   FailedScheduling   pod/target-app   0/2 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint {node-role.kubernetes.io/control-plane: }. preemption: 0/2 nodes are available: 1 No preemption victims found for incoming pod, 1 Preemption is not helpful for scheduling.

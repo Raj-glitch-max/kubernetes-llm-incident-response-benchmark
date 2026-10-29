@@ -1,0 +1,68 @@
+Name:             target-app
+Namespace:        klrb-pair-10-filesystem-a
+Priority:         0
+Service Account:  default
+Node:             klrb-worker/172.18.0.2
+Start Time:       Sun, 02 Aug 2026 01:19:59 +0530
+Labels:           app=target-app
+Annotations:      <none>
+Status:           Running
+IP:               10.244.1.75
+IPs:
+  IP:  10.244.1.75
+Containers:
+  app:
+    Container ID:  containerd://67219625ee8476b0ee328a79850c9d7fe1faa1dacab6f996453ce943652d9a48
+    Image:         python:3.12-alpine
+    Image ID:      docker.io/library/import-2026-08-01@sha256:2312616cba508a72fca223882367a605e6502ce875955b3725f00d3803b4ebc6
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      python
+      /app/main.py
+    State:          Terminated
+      Reason:       Error
+      Exit Code:    1
+      Started:      Sun, 02 Aug 2026 01:20:01 +0530
+      Finished:     Sun, 02 Aug 2026 01:20:01 +0530
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    1
+      Started:      Sun, 02 Aug 2026 01:20:00 +0530
+      Finished:     Sun, 02 Aug 2026 01:20:00 +0530
+    Ready:          False
+    Restart Count:  1
+    Environment:    <none>
+    Mounts:
+      /app from src (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-rhtt2 (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  src:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      target-app-src
+    Optional:  false
+  kube-api-access-rhtt2:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              klrb-role=workload
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age              From               Message
+  ----     ------     ----             ----               -------
+  Normal   Scheduled  5s               default-scheduler  Successfully assigned klrb-pair-10-filesystem-a/target-app to klrb-worker
+  Normal   Pulled     4s (x2 over 4s)  kubelet            spec.containers{app}: Container image "python:3.12-alpine" already present on machine
+  Normal   Created    4s (x2 over 4s)  kubelet            spec.containers{app}: Created container app
+  Normal   Started    3s (x2 over 4s)  kubelet            spec.containers{app}: Started container app
+  Warning  BackOff    3s               kubelet            spec.containers{app}: Back-off restarting failed container app in pod target-app_klrb-pair-10-filesystem-a(45c19df5-5055-4c11-b09e-f09c637f1d26)

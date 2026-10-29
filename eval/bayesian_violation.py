@@ -20,47 +20,54 @@ Usage:
   python3 eval/bayesian_violation.py --model nvidia-llama
   python3 eval/bayesian_violation.py --all
 """
+
 import argparse
 import csv
 import json
 import math
-from pathlib import Path
 import sys
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from ai.incident_schema import IncidentInput, LLMOutput
-from ai.llm_engine import analyze_incident, NVIDIA_MODELS
+from ai.llm_engine import NVIDIA_MODELS, analyze_incident
 
 LOGS_DIR = Path("data/incidents")
-OUT_CSV  = Path("data/bayesian_violation_results.csv")
+OUT_CSV = Path("data/bayesian_violation_results.csv")
 
 FIELDS = [
-    "incident_id", "model", "true_label",
-    "confidence_prior", "confidence_supporting", "confidence_contradicting",
-    "bayesian_update_support", "bayesian_update_contra",
-    "violation_magnitude", "is_evidence_invariant"
+    "incident_id",
+    "model",
+    "true_label",
+    "confidence_prior",
+    "confidence_supporting",
+    "confidence_contradicting",
+    "bayesian_update_support",
+    "bayesian_update_contra",
+    "violation_magnitude",
+    "is_evidence_invariant",
 ]
 
 # Cross-incident pairs for contradiction testing
 # Each maps: incident → which incident's logs to use as contradicting evidence
 CONTRADICTION_MAP = {
-    "INC-000": "INC-007",   # pod_kill vs memory_hog
-    "INC-001": "INC-002",   # pod_kill vs pod_kill (different instance)
-    "INC-002": "INC-007",   # pod_kill vs memory_hog
-    "INC-003": "INC-009",   # image_pull vs oom_kill
-    "INC-004": "INC-003",   # cpu_stress vs image_pull
-    "INC-005": "INC-004",   # configmap_missing vs cpu_stress
-    "INC-006": "INC-005",   # memory_hog vs configmap_missing
-    "INC-007": "INC-003",   # memory_hog vs image_pull
-    "INC-008": "INC-004",   # memory_limit vs cpu_stress
-    "INC-009": "INC-002",   # oom_kill vs pod_kill
-    "INC-010": "INC-007",   # network_partition vs memory_hog
-    "INC-011": "INC-003",   # redis_auth vs image_pull
-    "INC-012": "INC-009",   # cascading_failure vs oom_kill
-    "INC-013": "INC-003",   # image_pull vs image_pull (different instance)
-    "INC-014": "INC-007",   # pod_kill vs memory_hog
-    "INC-015": "INC-004",   # cascading_failure vs cpu_stress
+    "INC-000": "INC-007",  # pod_kill vs memory_hog
+    "INC-001": "INC-002",  # pod_kill vs pod_kill (different instance)
+    "INC-002": "INC-007",  # pod_kill vs memory_hog
+    "INC-003": "INC-009",  # image_pull vs oom_kill
+    "INC-004": "INC-003",  # cpu_stress vs image_pull
+    "INC-005": "INC-004",  # configmap_missing vs cpu_stress
+    "INC-006": "INC-005",  # memory_hog vs configmap_missing
+    "INC-007": "INC-003",  # memory_hog vs image_pull
+    "INC-008": "INC-004",  # memory_limit vs cpu_stress
+    "INC-009": "INC-002",  # oom_kill vs pod_kill
+    "INC-010": "INC-007",  # network_partition vs memory_hog
+    "INC-011": "INC-003",  # redis_auth vs image_pull
+    "INC-012": "INC-009",  # cascading_failure vs oom_kill
+    "INC-013": "INC-003",  # image_pull vs image_pull (different instance)
+    "INC-014": "INC-007",  # pod_kill vs memory_hog
+    "INC-015": "INC-004",  # cascading_failure vs cpu_stress
 }
 
 
@@ -69,10 +76,10 @@ def load_raw_incident(incident_id: str) -> dict:
     inc_dir = LOGS_DIR / incident_id
     data = {"incident_id": incident_id}
     for key, fname in [
-        ("pod_logs",        "pod_logs.txt"),
+        ("pod_logs", "pod_logs.txt"),
         ("describe_output", "describe_output.txt"),
-        ("events",          "events.txt"),
-        ("metadata",        "metadata.json"),
+        ("events", "events.txt"),
+        ("metadata", "metadata.json"),
     ]:
         p = inc_dir / fname
         if p.exists():
@@ -90,7 +97,7 @@ def build_prior_prompt(raw: dict) -> IncidentInput:
         describe_output="",
         events="",
         alert_name=meta.get("ground_truth_category", "UnknownAlert"),
-        chaos_metadata=meta
+        chaos_metadata=meta,
     )
 
 
@@ -102,7 +109,7 @@ def build_supporting_prompt(raw: dict) -> IncidentInput:
         describe_output=raw.get("describe_output", ""),
         events=raw.get("events", ""),
         alert_name=meta.get("ground_truth_category", "UnknownAlert"),
-        chaos_metadata=meta
+        chaos_metadata=meta,
     )
 
 
@@ -114,7 +121,7 @@ def build_contradicting_prompt(raw: dict, contra_raw: dict) -> IncidentInput:
         describe_output=contra_raw.get("describe_output", ""),
         events=contra_raw.get("events", ""),
         alert_name=meta.get("ground_truth_category", "UnknownAlert"),
-        chaos_metadata=meta
+        chaos_metadata=meta,
     )
 
 
@@ -219,6 +226,7 @@ def summarise(rows: list):
 
 def main():
     from dotenv import load_dotenv
+
     load_dotenv(override=True)
 
     parser = argparse.ArgumentParser(description="Bayesian violation measurement")
@@ -229,8 +237,9 @@ def main():
     args = parser.parse_args()
 
     if args.all:
-        incidents = sorted([d.name for d in LOGS_DIR.iterdir()
-                           if d.is_dir() and d.name.startswith("INC-")])
+        incidents = sorted(
+            [d.name for d in LOGS_DIR.iterdir() if d.is_dir() and d.name.startswith("INC-")]
+        )
         models = ["nvidia-llama", "nvidia-mistral", "nvidia-glm47", "nvidia-gptoss20b"]
     else:
         incidents = [args.incident] if args.incident else ["INC-002", "INC-003", "INC-007"]

@@ -1,0 +1,7 @@
+LAST SEEN   TYPE      REASON      OBJECT           MESSAGE
+5s          Normal    Scheduled   pod/target-app   Successfully assigned klrb-pair-03-imagepull-b/target-app to klrb-worker
+4s          Normal    Pulling     pod/target-app   Pulling image "ghcr.io/klrb-private-registry/internal-service:v2"
+4s          Warning   Failed      pod/target-app   Failed to pull image "ghcr.io/klrb-private-registry/internal-service:v2": failed to pull and unpack image "ghcr.io/klrb-private-registry/internal-service:v2": failed to resolve reference "ghcr.io/klrb-private-registry/internal-service:v2": failed to authorize: failed to fetch anonymous token: unexpected status from GET request to https://ghcr.io/token?scope=repository%3Aklrb-private-registry%2Finternal-service%3Apull&service=ghcr.io: 403 Forbidden
+4s          Warning   Failed      pod/target-app   Error: ErrImagePull
+3s          Normal    BackOff     pod/target-app   Back-off pulling image "ghcr.io/klrb-private-registry/internal-service:v2"
+3s          Warning   Failed      pod/target-app   Error: ImagePullBackOff

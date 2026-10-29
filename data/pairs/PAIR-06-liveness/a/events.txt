@@ -1,0 +1,7 @@
+LAST SEEN   TYPE      REASON      OBJECT           MESSAGE
+9s          Normal    Scheduled   pod/target-app   Successfully assigned klrb-pair-06-liveness-a/target-app to klrb-worker
+9s          Normal    Pulled      pod/target-app   Container image "python:3.12-alpine" already present on machine
+9s          Normal    Created     pod/target-app   Created container app
+9s          Normal    Started     pod/target-app   Started container app
+4s          Warning   Unhealthy   pod/target-app   Liveness probe failed: HTTP probe failed with statuscode: 404
+4s          Normal    Killing     pod/target-app   Container app failed liveness probe, will be restarted

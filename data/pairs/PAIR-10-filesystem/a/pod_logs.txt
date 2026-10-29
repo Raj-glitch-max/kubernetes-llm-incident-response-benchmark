@@ -1,0 +1,7 @@
+audit logger starting
+opening audit sink
+Traceback (most recent call last):
+  File "/app/main.py", line 3, in <module>
+    open('/var/log/audit-events.log','w').write('boot\n')
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 30] Read-only file system: '/var/log/audit-events.log'

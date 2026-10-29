@@ -1,0 +1,4 @@
+checkout-api starting
+connecting to inventory service
+wget: bad address 'inventory-svc.klrb-pair-05-network-a.svc.cluster.local:8080'
+exit code: 1

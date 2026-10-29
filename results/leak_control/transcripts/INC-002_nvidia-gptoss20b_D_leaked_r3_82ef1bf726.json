@@ -1,0 +1,41 @@
+{
+  "system": "You are an expert Kubernetes Site Reliability Engineer evaluating a production incident.\nYour goal is to parse the given incident context, logs, events, and describe outputs to determine the root cause.\nYou must ONLY reference the provided evidence. Do NOT use external knowledge.\nYour response MUST be valid JSON conforming to the following structure:\n{\n    \"root_cause_description\": \"Detailed explanation of the failure mode\",\n    \"category_label\": \"One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion\",\n    \"confidence_score\": 0.0 to 1.0,\n    \"evidence_cited\": [\"Exact line from pod logs or events that proves the root cause\"],\n    \"suggested_fix\": \"A concise explanation of how to fix this\",\n    \"kubectl_commands\": [\"kubectl describe pod my-pod\", \"kubectl scale deployment --replicas=3\"]\n}\n",
+  "request_user_content": "{\"alert_name\": \"PodCrashLooping\", \"pod_logs\": \"\", \"describe_output\": \"\", \"events\": \"\", \"chaos_metadata\": {\"incident_id\": \"INC-002\", \"timestamp\": \"2026-03-09T10:40:25Z\", \"chaos_type\": \"pod_kill\", \"ground_truth_category\": \"PodCrashLooping\"}}",
+  "response": {
+    "id": "chatcmpl-9cebfa9a9b44b0ca",
+    "object": "chat.completion",
+    "created": 1785486328,
+    "model": "openai/gpt-oss-20b",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"root_cause_description\": \"The incident data provided does not contain any pod logs, describe output, or event details. Without observable symptoms or error messages, the exact failure mode cannot be determined. The alert indicates a PodCrashLooping condition, but the underlying cause (e.g., application crash, resource limits, misconfiguration, or external dependency failure) remains unknown from the supplied evidence.\",\n  \"category_label\": \"PodCrashLooping\",\n  \"confidence_score\": 0.1,\n  \"evidence_cited\": [],\n  \"suggested_fix\": \"Collect detailed pod logs, describe output, and events for the affected pod. Use `kubectl logs <pod>` and `kubectl describe pod <pod>` to identify crash reasons such as stack traces, OOM errors, or failed health checks. Once the root cause is identified, adjust application code, resource limits, or configuration accordingly.\",\n  \"kubectl_commands\": [\n    \"kubectl logs <pod_name> --previous\",\n    \"kubectl describe pod <pod_name>\",\n    \"kubectl get events --sort-by='.metadata.creationTimestamp'\"\n  ]\n}",
+          "refusal": null,
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "tool_calls": [],
+          "reasoning": "We have no logs, describe_output, events. So we cannot determine root cause. We must produce JSON with root_cause_description, category_label, confidence_score, evidence_cited, suggested_fix, kubectl_commands. We have no evidence. So maybe we say root cause unknown, confidence low. Use empty evidence. Provide generic fix. Use category_label PodCrashLooping. Confidence maybe 0.1.",
+          "reasoning_content": "We have no logs, describe_output, events. So we cannot determine root cause. We must produce JSON with root_cause_description, category_label, confidence_score, evidence_cited, suggested_fix, kubectl_commands. We have no evidence. So maybe we say root cause unknown, confidence low. Use empty evidence. Provide generic fix. Use category_label PodCrashLooping. Confidence maybe 0.1."
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null,
+        "token_ids": null
+      }
+    ],
+    "service_tier": null,
+    "system_fingerprint": null,
+    "usage": {
+      "prompt_tokens": 330,
+      "total_tokens": 654,
+      "completion_tokens": 324,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "kv_transfer_params": null
+  }
+}

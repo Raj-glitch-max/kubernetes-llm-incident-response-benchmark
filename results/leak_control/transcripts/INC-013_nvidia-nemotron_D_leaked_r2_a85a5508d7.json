@@ -1,0 +1,29 @@
+{
+  "system": "You are an expert Kubernetes Site Reliability Engineer evaluating a production incident.\nYour goal is to parse the given incident context, logs, events, and describe outputs to determine the root cause.\nYou must ONLY reference the provided evidence. Do NOT use external knowledge.\nYour response MUST be valid JSON conforming to the following structure:\n{\n    \"root_cause_description\": \"Detailed explanation of the failure mode\",\n    \"category_label\": \"One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion\",\n    \"confidence_score\": 0.0 to 1.0,\n    \"evidence_cited\": [\"Exact line from pod logs or events that proves the root cause\"],\n    \"suggested_fix\": \"A concise explanation of how to fix this\",\n    \"kubectl_commands\": [\"kubectl describe pod my-pod\", \"kubectl scale deployment --replicas=3\"]\n}\n",
+  "request_user_content": "{\"alert_name\": \"NetworkFailure\", \"pod_logs\": \"\", \"describe_output\": \"\", \"events\": \"\", \"chaos_metadata\": {\"incident_id\": \"INC-013\", \"timestamp\": \"2026-03-09T07:22:14Z\", \"chaos_type\": \"network_partition\", \"ground_truth_category\": \"NetworkFailure\"}}",
+  "response": {
+    "id": "chatcmpl-bcd79582-8e9d-415a-bf05-1c2010343c97",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "content": "{\n    \"root_cause_description\": \"A network partition disrupted pod-to-pod communication, causing the service to become unreachable and triggering the NetworkFailure alert.\",\n    \"category_label\": \"NetworkFailure\",\n    \"confidence_score\": 0.9,\n    \"evidence_cited\": [],\n    \"suggested_fix\": \"Resolve the network partition by checking CNI configuration, restarting affected network components, or restoring connectivity.\",\n    \"kubectl_commands\": [\n        \"kubectl get pods --all-namespaces\",\n        \"kubectl describe nodes\"\n    ]\n}",
+          "role": "assistant",
+          "reasoning_content": "We need to output JSON with fields: root_cause_description, category_label, confidence_score, evidence_cited (array of exact line from pod logs or events that proves the root cause), suggested_fix, kubectl_commands (array). We have only provided minimal data: alert_name: NetworkFailure, pod_logs is empty string, describe_output empty, events empty, chaos_metadata includes incident_id, timestamp, chaos_type: network_partition, ground_truth_category: NetworkFailure.\n\nWe must only reference provided evidence. Since pod_logs, describe_output, events are empty, we have no specific lines. But we have chaos_metadata.chain? Actually chaos_type: network_partition. That indicates network failure. The root cause description should be based on evidence. The only evidence is chaos_type network_partition. But we need to cite exact line from pod logs or events that proves root cause. There's none. Maybe we can cite the chaos_type field? But instruction says \"Exact line from pod logs or events that proves the root cause\". Since none provided, maybe we can leave evidence_cited as empty array? But must be array of strings. Could be empty array [].\n\nWe need to output JSON only. Provide root_cause_description: something like \"Network partition caused loss of connectivity between pods/services, leading to failure\". Category_label: \"NetworkFailure\". confidence_score: maybe 0.9 (since we have direct metadata indicating network partition). evidence_cited: [] (since no logs/events lines). suggested_fix: \"Restore network connectivity, e.g., fix network partition, check CNI, etc.\" kubectl_commands: maybe [\"kubectl get pods -A\", \"kubectl describe nodes\"]? But must only reference provided evidence? Not necessarily, but commands can be generic. Provide array.\n\nMake sure JSON is valid. Provide fields exactly as required.\n\nThus output:\n\n{\n  \"root_cause_description\": \"A network partition disrupted pod-to-pod communication, causing the service to become unreachable and triggering the NetworkFailure alert.\",\n  \"category_label\": \"NetworkFailure\",\n  \"confidence_score\": 0.9,\n  \"evidence_cited\": [],\n  \"suggested_fix\": \"Resolve the network partition by checking CNI configuration, restarting affected network components, or restoring connectivity.\",\n  \"kubectl_commands\": [\"kubectl get pods --all-namespaces\", \"kubectl describe nodes\"]\n}\n\nCheck structure: all fields present. evidence_cited is array of strings; empty array is okay. Provide as JSON.\n\nMake sure no extra text.\n"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "created": 1785486859,
+    "model": "nvidia/nemotron-3-nano-30b-a3b",
+    "service_tier": null,
+    "system_fingerprint": null,
+    "object": "chat.completion",
+    "usage": {
+      "prompt_tokens": 294,
+      "completion_tokens": 652,
+      "total_tokens": 946
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "incident_id": "PAIR-08-initcontainer-B",
+  "pair_id": "PAIR-08-initcontainer",
+  "counterfactual_partner": "PAIR-08-initcontainer-A",
+  "symptom": "PodStartupFailure",
+  "root_cause_label": "PortBindingConflict",
+  "gold_evidence_spans": [
+    {
+      "source": "pod_logs",
+      "text": "OSError: [Errno 98] Address in use"
+    }
+  ],
+  "captured_from": "live kind cluster, not authored"
+}

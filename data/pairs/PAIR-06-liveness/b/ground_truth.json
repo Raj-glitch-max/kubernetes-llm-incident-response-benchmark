@@ -1,0 +1,26 @@
+{
+  "incident_id": "PAIR-06-liveness-B",
+  "pair_id": "PAIR-06-liveness",
+  "counterfactual_partner": "PAIR-06-liveness-A",
+  "symptom": "PodCrashLooping",
+  "root_cause_label": "ApplicationDeadlock",
+  "gold_evidence_spans": [
+    {
+      "source": "pod_logs",
+      "text": "request handler blocked: worker pool exhausted, no threads available"
+    },
+    {
+      "source": "describe_output",
+      "text": "Liveness:       http-get http://:8080/health delay=5s timeout=2s period=5s #success=1 #failure=1"
+    },
+    {
+      "source": "describe_output",
+      "text": "Warning  Unhealthy  3s    kubelet            spec.containers{app}: Liveness probe failed: Get \"http://10.244.1.70:8080/health\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+    },
+    {
+      "source": "events",
+      "text": "3s          Warning   Unhealthy   pod/target-app   Liveness probe failed: Get \"http://10.244.1.70:8080/health\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+    }
+  ],
+  "captured_from": "live kind cluster, not authored"
+}

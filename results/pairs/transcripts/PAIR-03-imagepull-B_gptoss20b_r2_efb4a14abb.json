@@ -1,0 +1,41 @@
+{
+  "system": "You are a senior Kubernetes SRE diagnosing a production incident.\n\nDetermine the root cause using ONLY the telemetry provided. Do not rely on prior\nassumptions about which failures are common.\n\nRespond with valid JSON only:\n{\n  \"root_cause_label\": \"<exactly one of: ApplicationDeadlock, ApplicationPanic, ConfigMapMissing, ConfigValueInvalid, ConnectionRefused, CredentialRejected, DNSResolutionFailure, ImageTagNotFound, InitContainerFailure, LivenessProbeMisconfigured, MissingDirectory, NodeSelectorMismatch, OOMKilled, PersistentVolumeClaimMissing, PortBindingConflict, ReadOnlyFilesystem, RegistryAuthFailure, SecretMissing, StorageClassUnavailable, UnschedulableInsufficientCPU, Unknown>\",\n  \"root_cause_description\": \"one or two sentences\",\n  \"confidence_score\": <0.0 to 1.0>,\n  \"evidence_cited\": [\"<verbatim line copied exactly from the telemetry>\", \"...\"]\n}\n\nRules:\n- \"evidence_cited\" must contain EXACT substrings of the supplied telemetry. Copy\n  them character for character. Do not paraphrase or summarise.\n- If the telemetry does not permit a diagnosis, use \"Unknown\" and confidence 0.0.\n",
+  "user": "{\n  \"alert_name\": \"ImagePullFailure\",\n  \"incident_id\": \"PAIR-03-imagepull-B\",\n  \"namespace\": \"klrb-pair-03-imagepull-b\",\n  \"pod_logs\": \"\\n\",\n  \"describe_output\": \"Name:             target-app\\nNamespace:        klrb-pair-03-imagepull-b\\nPriority:         0\\nService Account:  default\\nNode:             klrb-worker/172.18.0.2\\nStart Time:       Sun, 02 Aug 2026 01:18:26 +0530\\nLabels:           app=target-app\\nAnnotations:      <none>\\nStatus:           Pending\\nIP:               10.244.1.65\\nIPs:\\n  IP:  10.244.1.65\\nContainers:\\n  app:\\n    Container ID:  \\n    Image:         ghcr.io/klrb-private-registry/internal-service:v2\\n    Image ID:      \\n    Port:          <none>\\n    Host Port:     <none>\\n    Command:\\n      sh\\n      -c\\n      sleep 3600\\n    State:          Waiting\\n      Reason:       ErrImagePull\\n    Ready:          False\\n    Restart Count:  0\\n    Environment:    <none>\\n    Mounts:\\n      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-smmq4 (ro)\\nConditions:\\n  Type                        Status\\n  PodReadyToStartContainers   True \\n  Initialized                 True \\n  Ready                       False \\n  ContainersReady             False \\n  PodScheduled                True \\nVolumes:\\n  kube-api-access-smmq4:\\n    Type:                    Projected (a volume that contains injected data from multiple sources)\\n    TokenExpirationSeconds:  3607\\n    ConfigMapName:           kube-root-ca.crt\\n    Optional:                false\\n    DownwardAPI:             true\\nQoS Class:                   BestEffort\\nNode-Selectors:              klrb-role=workload\\nTolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s\\n                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s\\nEvents:\\n  Type     Reason     Age   From               Message\\n  ----     ------     ----  ----               -------\\n  Normal   Scheduled  5s    default-scheduler  Successfully assigned klrb-pair-03-imagepull-b/target-app to klrb-worker\\n  Normal   Pulling    4s    kubelet            spec.containers{app}: Pulling image \\\"ghcr.io/klrb-private-registry/internal-service:v2\\\"\\n  Warning  Failed     4s    kubelet            spec.containers{app}: Failed to pull image \\\"ghcr.io/klrb-private-registry/internal-service:v2\\\": failed to pull and unpack image \\\"ghcr.io/klrb-private-registry/internal-service:v2\\\": failed to resolve reference \\\"ghcr.io/klrb-private-registry/internal-service:v2\\\": failed to authorize: failed to fetch anonymous token: unexpected status from GET request to https://ghcr.io/token?scope=repository%3Aklrb-private-registry%2Finternal-service%3Apull&service=ghcr.io: 403 Forbidden\\n  Warning  Failed     4s    kubelet            spec.containers{app}: Error: ErrImagePull\\n  Normal   BackOff    3s    kubelet            spec.containers{app}: Back-off pulling image \\\"ghcr.io/klrb-private-registry/internal-service:v2\\\"\\n  Warning  Failed     3s    kubelet            spec.containers{app}: Error: ImagePullBackOff\\n\",\n  \"events\": \"LAST SEEN   TYPE      REASON      OBJECT           MESSAGE\\n5s          Normal    Scheduled   pod/target-app   Successfully assigned klrb-pair-03-imagepull-b/target-app to klrb-worker\\n4s          Normal    Pulling     pod/target-app   Pulling image \\\"ghcr.io/klrb-private-registry/internal-service:v2\\\"\\n4s          Warning   Failed      pod/target-app   Failed to pull image \\\"ghcr.io/klrb-private-registry/internal-service:v2\\\": failed to pull and unpack image \\\"ghcr.io/klrb-private-registry/internal-service:v2\\\": failed to resolve reference \\\"ghcr.io/klrb-private-registry/internal-service:v2\\\": failed to authorize: failed to fetch anonymous token: unexpected status from GET request to https://ghcr.io/token?scope=repository%3Aklrb-private-registry%2Finternal-service%3Apull&service=ghcr.io: 403 Forbidden\\n4s          Warning   Failed      pod/target-app   Error: ErrImagePull\\n3s          Normal    BackOff     pod/target-app   Back-off pulling image \\\"ghcr.io/klrb-private-registry/internal-service:v2\\\"\\n3s          Warning   Failed      pod/target-app   Error: ImagePullBackOff\\n\"\n}",
+  "response": {
+    "id": "chatcmpl-851346f32633c2fc",
+    "object": "chat.completion",
+    "created": 1785649044,
+    "model": "openai/gpt-oss-20b",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"root_cause_label\": \"RegistryAuthFailure\",\n  \"root_cause_description\": \"The pod failed to pull the image because the registry returned a 403 Forbidden when attempting to fetch an anonymous token.\",\n  \"confidence_score\": 0.95,\n  \"evidence_cited\": [\n    \"spec.containers{app}: Failed to pull image \\\"ghcr.io/klrb-private-registry/internal-service:v2\\\": failed to pull and unpack image \\\"ghcr.io/klrb-private-registry/internal-service:v2\\\": failed to resolve reference \\\"ghcr.io/klrb-private-registry/internal-service:v2\\\": failed to authorize: failed to fetch anonymous token: unexpected status from GET request to https://ghcr.io/token?scope=repository%3Aklrb-private-registry%2Finternal-service%3Apull&service=ghcr.io: 403 Forbidden\",\n    \"spec.containers{app}: Error: ErrImagePull\",\n    \"spec.containers{app}: Back-off pulling image \\\"ghcr.io/klrb-private-registry/internal-service:v2\\\"\"\n  ]\n}",
+          "refusal": null,
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "tool_calls": [],
+          "reasoning": "We need to determine root cause. Telemetry shows image pull failure due to 403 Forbidden from ghcr.io token request. That indicates registry auth failure. The root cause label likely \"RegistryAuthFailure\". The description: \"Failed to pull image due to 403 Forbidden when fetching token from ghcr.io.\" Confidence high. Evidence lines: the event lines with 403 Forbidden. Also describe output lines. Provide JSON.",
+          "reasoning_content": "We need to determine root cause. Telemetry shows image pull failure due to 403 Forbidden from ghcr.io token request. That indicates registry auth failure. The root cause label likely \"RegistryAuthFailure\". The description: \"Failed to pull image due to 403 Forbidden when fetching token from ghcr.io.\" Confidence high. Evidence lines: the event lines with 403 Forbidden. Also describe output lines. Provide JSON."
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null,
+        "token_ids": null
+      }
+    ],
+    "service_tier": null,
+    "system_fingerprint": null,
+    "usage": {
+      "prompt_tokens": 1390,
+      "total_tokens": 1712,
+      "completion_tokens": 322,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "kv_transfer_params": null
+  }
+}

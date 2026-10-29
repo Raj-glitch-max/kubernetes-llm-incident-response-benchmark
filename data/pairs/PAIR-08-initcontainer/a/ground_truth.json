@@ -1,0 +1,50 @@
+{
+  "incident_id": "PAIR-08-initcontainer-A",
+  "pair_id": "PAIR-08-initcontainer",
+  "counterfactual_partner": "PAIR-08-initcontainer-B",
+  "symptom": "PodStartupFailure",
+  "root_cause_label": "InitContainerFailure",
+  "gold_evidence_spans": [
+    {
+      "source": "pod_logs",
+      "text": "ERROR: migration 0042 failed: relation orders already has index idx_orders_created"
+    },
+    {
+      "source": "describe_output",
+      "text": "Init Containers:"
+    },
+    {
+      "source": "describe_output",
+      "text": "db-migrate:"
+    },
+    {
+      "source": "describe_output",
+      "text": "Normal   Pulled     4s (x2 over 4s)  kubelet            spec.initContainers{db-migrate}: Container image \"python:3.12-alpine\" already present on machine"
+    },
+    {
+      "source": "describe_output",
+      "text": "Normal   Created    4s (x2 over 4s)  kubelet            spec.initContainers{db-migrate}: Created container db-migrate"
+    },
+    {
+      "source": "describe_output",
+      "text": "Normal   Started    3s (x2 over 4s)  kubelet            spec.initContainers{db-migrate}: Started container db-migrate"
+    },
+    {
+      "source": "describe_output",
+      "text": "Warning  BackOff    3s               kubelet            spec.initContainers{db-migrate}: Back-off restarting failed container db-migrate in pod target-app_klrb-pair-08-initcontainer-a(29004d93-6ee5-403d-b312-de6ff97bdc03)"
+    },
+    {
+      "source": "events",
+      "text": "4s          Normal    Created     pod/target-app   Created container db-migrate"
+    },
+    {
+      "source": "events",
+      "text": "3s          Normal    Started     pod/target-app   Started container db-migrate"
+    },
+    {
+      "source": "events",
+      "text": "3s          Warning   BackOff     pod/target-app   Back-off restarting failed container db-migrate in pod target-app_klrb-pair-08-initcontainer-a(29004d93-6ee5-403d-b312-de6ff97bdc03)"
+    }
+  ],
+  "captured_from": "live kind cluster, not authored"
+}

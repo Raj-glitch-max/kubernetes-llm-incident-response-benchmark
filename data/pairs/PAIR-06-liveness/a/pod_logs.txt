@@ -1,0 +1,4 @@
+api server listening on :8080
+health endpoint registered at /health
+10.244.1.1 - - [01/Aug/2026 19:49:03] code 404, message File not found
+10.244.1.1 - - [01/Aug/2026 19:49:03] "GET /healthz HTTP/1.1" 404 -

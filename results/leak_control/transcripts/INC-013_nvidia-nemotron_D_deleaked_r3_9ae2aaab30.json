@@ -1,0 +1,29 @@
+{
+  "system": "You are an expert Kubernetes Site Reliability Engineer evaluating a production incident.\nYour goal is to parse the given incident context, logs, events, and describe outputs to determine the root cause.\nYou must ONLY reference the provided evidence. Do NOT use external knowledge.\nYour response MUST be valid JSON conforming to the following structure:\n{\n    \"root_cause_description\": \"Detailed explanation of the failure mode\",\n    \"category_label\": \"One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion\",\n    \"confidence_score\": 0.0 to 1.0,\n    \"evidence_cited\": [\"Exact line from pod logs or events that proves the root cause\"],\n    \"suggested_fix\": \"A concise explanation of how to fix this\",\n    \"kubectl_commands\": [\"kubectl describe pod my-pod\", \"kubectl scale deployment --replicas=3\"]\n}\n",
+  "request_user_content": "{\"alert_name\": \"IncidentAlert\", \"pod_logs\": \"\", \"describe_output\": \"\", \"events\": \"\", \"chaos_metadata\": {\"incident_id\": \"INC-013\", \"timestamp\": \"2026-03-09T07:22:14Z\"}}",
+  "response": {
+    "id": "chatcmpl-7ac7efb2-8597-4217-867a-c31f34f773eb",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "content": "{\n    \"root_cause_description\": \"No evidence provided to determine the root cause of the incident.\",\n    \"category_label\": \"PodCrashLooping\",\n    \"confidence_score\": 0.0,\n    \"evidence_cited\": [],\n    \"suggested_fix\": \"Collect logs, events, and describe output to identify the failure mode.\",\n    \"kubectl_commands\": []\n}",
+          "role": "assistant",
+          "reasoning_content": "We need to output JSON with fields. But we have no logs, describe_output, events provided; they are empty strings. Must only reference provided evidence. Since evidence is empty, we cannot cite any line. We need to still produce JSON with fields. root_cause_description must be based on evidence; if no evidence, maybe unknown? But must only reference provided evidence; if none, maybe state that no evidence provided. But must be valid JSON. Provide category_label maybe unknown? Could be null? Not specified allowed values; must be one of listed categories. If no evidence, maybe choose \"NetworkFailure\"? But must only reference evidence; we have none, so we cannot assert cause. Might set root_cause_description as \"No evidence provided to determine root cause.\" Evidence_cited as empty list. confidence_score maybe 0.0. suggested_fix maybe \"Insufficient data to propose a fix.\" kubectl_commands maybe empty list.\n\nWe must ensure JSON is valid. Provide fields exactly as structure. Let's craft:\n\n{\n  \"root_cause_description\": \"No evidence provided to determine the root cause of the incident.\",\n  \"category_label\": \"NetworkFailure\",\n  \"confidence_score\": 0.0,\n  \"evidence_cited\": [],\n  \"suggested_fix\": \"Collect logs, events, and describe output to identify the failure mode.\",\n  \"kubectl_commands\": []\n}\n\nBut category_label must be one of listed categories; \"NetworkFailure\" is allowed. However we are not citing evidence that supports that; but we can still pick a category? The instruction: \"Category label\" one of those. It doesn't say must be justified by evidence, but we should only reference provided evidence. Picking a category without evidence might violate \"Only reference provided evidence\". Might be okay to leave category_label as null? Not allowed; must be one of listed. Could we set it to \"PodCrashLooping\"? Also no evidence. Maybe we can set it to \"PodCrashLooping\" but that would be unsupported. Safer to set to \"NetworkFailure\"? All are equally unsupported. Perhaps we can set to \"\"? Not allowed. Might set to \"PodCrashLooping\" with justification? But we have no evidence.\n\nMaybe we can set category_label to \"PodCrashLooping\" and evidence_cited empty; but that would be referencing no evidence. The instruction: \"Only reference the provided evidence.\" That means we cannot introduce external knowledge, but we can still pick a category? Might be okay as long as we don't claim evidence supports it. But the category label is just a field; we can put any of the allowed values; it's not required to be justified. So we can pick \"PodCrashLooping\". Let's pick \"PodCrashLooping\". Provide confidence 0.0.\n\nThus final JSON.\n"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "created": 1785486884,
+    "model": "nvidia/nemotron-3-nano-30b-a3b",
+    "service_tier": null,
+    "system_fingerprint": null,
+    "object": "chat.completion",
+    "usage": {
+      "prompt_tokens": 275,
+      "completion_tokens": 680,
+      "total_tokens": 955
+    }
+  }
+}

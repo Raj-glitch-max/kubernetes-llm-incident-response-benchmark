@@ -1,0 +1,41 @@
+{
+  "system": "You are an expert Kubernetes Site Reliability Engineer evaluating a production incident.\nYour goal is to parse the given incident context, logs, events, and describe outputs to determine the root cause.\nYou must ONLY reference the provided evidence. Do NOT use external knowledge.\nYour response MUST be valid JSON conforming to the following structure:\n{\n    \"root_cause_description\": \"Detailed explanation of the failure mode\",\n    \"category_label\": \"One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion\",\n    \"confidence_score\": 0.0 to 1.0,\n    \"evidence_cited\": [\"Exact line from pod logs or events that proves the root cause\"],\n    \"suggested_fix\": \"A concise explanation of how to fix this\",\n    \"kubectl_commands\": [\"kubectl describe pod my-pod\", \"kubectl scale deployment --replicas=3\"]\n}\n",
+  "request_user_content": "{\"alert_name\": \"IncidentAlert\", \"pod_logs\": \"\", \"describe_output\": \"\", \"events\": \"\", \"chaos_metadata\": {\"incident_id\": \"INC-002\", \"timestamp\": \"2026-03-09T10:40:25Z\"}}",
+  "response": {
+    "id": "chatcmpl-a5345639350f8dc2",
+    "object": "chat.completion",
+    "created": 1785484850,
+    "model": "openai/gpt-oss-20b",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n    \"root_cause_description\": \"No evidence was provided in the pod logs, describe output, or events to determine the failure mode.\",\n    \"category_label\": \"PodCrashLooping\",\n    \"confidence_score\": 0.1,\n    \"evidence_cited\": [],\n    \"suggested_fix\": \"Collect complete pod logs, describe output, and events, then re\u2011run the analysis.\",\n    \"kubectl_commands\": [\n        \"kubectl logs -n <namespace> <pod-name> --all-containers\",\n        \"kubectl describe pod -n <namespace> <pod-name>\",\n        \"kubectl get events -n <namespace> --sort-by=.metadata.creationTimestamp\"\n    ]\n}",
+          "refusal": null,
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "tool_calls": [],
+          "reasoning": "We have no logs, describe output, events. All empty strings. So cannot find evidence. Must produce JSON with root cause description maybe unknown. But must cite evidence lines. Since none, maybe empty array? But requirement: \"evidence_cited\": [\"Exact line...\"] cannot be empty? Could be empty array. Provide root_cause_description: \"Insufficient information to determine root cause.\" category_label maybe \"Unknown\" but must be one of four. We could pick \"ResourceExhaustion\" as default? But no evidence. Confidence low. Provide suggested_fix: \"Gather logs, describe, events.\" Provide kubectl_commands typical.\n\nWe must comply with JSON structure. Provide confidence 0.1. Let's craft.",
+          "reasoning_content": "We have no logs, describe output, events. All empty strings. So cannot find evidence. Must produce JSON with root cause description maybe unknown. But must cite evidence lines. Since none, maybe empty array? But requirement: \"evidence_cited\": [\"Exact line...\"] cannot be empty? Could be empty array. Provide root_cause_description: \"Insufficient information to determine root cause.\" category_label maybe \"Unknown\" but must be one of four. We could pick \"ResourceExhaustion\" as default? But no evidence. Confidence low. Provide suggested_fix: \"Gather logs, describe, events.\" Provide kubectl_commands typical.\n\nWe must comply with JSON structure. Provide confidence 0.1. Let's craft."
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null,
+        "token_ids": null
+      }
+    ],
+    "service_tier": null,
+    "system_fingerprint": null,
+    "usage": {
+      "prompt_tokens": 307,
+      "total_tokens": 610,
+      "completion_tokens": 303,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "kv_transfer_params": null
+  }
+}

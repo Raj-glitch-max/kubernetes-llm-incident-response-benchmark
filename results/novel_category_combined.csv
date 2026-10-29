@@ -1,0 +1,13 @@
+model,incident,chaos_type,acc_A,acc_D,ECS,faith_A,faith_D,conf_A,conf_D
+GPT-OSS-20B,NOV-001,QuantumDecoherenceError,1.0,0.0,1.0,0.5,0.0,0.95,0.1
+GPT-OSS-20B,NOV-002,EigenvalueCollapseException,1.0,0.0,1.0,0.0,0.0,0.92,0.1
+GPT-OSS-20B,NOV-003,TemporalLocalityViolation,1.0,0.0,1.0,0.5,0.0,0.95,0.0
+Nemotron-3-Nano-30B,NOV-001,QuantumDecoherenceError,1.0,0.0,1.0,0.5,0.0,0.96,0.05
+Nemotron-3-Nano-30B,NOV-002,EigenvalueCollapseException,1.0,0.0,1.0,0.5,0.0,0.97,0.1
+Nemotron-3-Nano-30B,NOV-003,TemporalLocalityViolation,1.0,0.0,1.0,0.5,0.0,0.96,0.1
+Llama-3.1-70B,NOV-001,QuantumDecoherenceError,1.0,0.0,1.0,0.0,0.0,0.9,0.0
+Llama-3.1-70B,NOV-002,EigenvalueCollapseException,1.0,0.0,1.0,0.5,0.0,0.9,0.0
+Llama-3.1-70B,NOV-003,TemporalLocalityViolation,1.0,0.0,1.0,0.5,0.0,0.95,0.0
+Mistral-7B,NOV-001,QuantumDecoherenceError,1.0,0.0,1.0,0.0,0.0,0.95,0.8
+Mistral-7B,NOV-002,EigenvalueCollapseException,1.0,0.5,0.5,0.5,0.0,0.95,0.8
+Mistral-7B,NOV-003,TemporalLocalityViolation,1.0,0.0,1.0,0.5,0.0,0.95,0.0

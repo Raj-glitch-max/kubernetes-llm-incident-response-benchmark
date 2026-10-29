@@ -1,0 +1,7 @@
+LAST SEEN   TYPE      REASON      OBJECT           MESSAGE
+20s         Normal    Scheduled   pod/target-app   Successfully assigned klrb-pair-06-liveness-b/target-app to klrb-worker
+20s         Normal    Pulled      pod/target-app   Container image "python:3.12-alpine" already present on machine
+20s         Normal    Created     pod/target-app   Created container app
+20s         Normal    Started     pod/target-app   Started container app
+3s          Warning   Unhealthy   pod/target-app   Liveness probe failed: Get "http://10.244.1.70:8080/health": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+3s          Normal    Killing     pod/target-app   Container app failed liveness probe, will be restarted

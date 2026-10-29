@@ -1,0 +1,22 @@
+{
+  "incident_id": "PAIR-09-volume-B",
+  "pair_id": "PAIR-09-volume",
+  "counterfactual_partner": "PAIR-09-volume-A",
+  "symptom": "PodStartupFailure",
+  "root_cause_label": "StorageClassUnavailable",
+  "gold_evidence_spans": [
+    {
+      "source": "describe_output",
+      "text": "Warning  FailedScheduling  1s    default-scheduler  0/2 nodes are available: pod has unbound immediate PersistentVolumeClaims. preemption: 0/2 nodes are available: 2 Preemption is not helpful for scheduling."
+    },
+    {
+      "source": "events",
+      "text": "1s          Warning   FailedScheduling   pod/target-app   0/2 nodes are available: pod has unbound immediate PersistentVolumeClaims. preemption: 0/2 nodes are available: 2 Preemption is not helpful for scheduling."
+    },
+    {
+      "source": "events",
+      "text": "2s          Warning   ProvisioningFailed   persistentvolumeclaim/app-data   storageclass.storage.k8s.io \"fast-nvme-tier0\" not found"
+    }
+  ],
+  "captured_from": "live kind cluster, not authored"
+}

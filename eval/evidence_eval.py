@@ -17,30 +17,37 @@ Usage:
   python3 eval/evidence_eval.py --model nvidia-gptoss20b --all
   python3 eval/evidence_eval.py --dry-run
 """
+
 import argparse
 import csv
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from ai.incident_schema import IncidentInput, LLMOutput
-from ai.llm_engine import analyze_incident, NVIDIA_MODELS
-from eval.evaluate import (
-    rule_based_faithfulness, score_rca_accuracy, classify_regime
-)
+from ai.llm_engine import NVIDIA_MODELS, analyze_incident
+from eval.run_benchmark import classify_regime, rule_based_faithfulness, score_rca_accuracy
 
 LOGS_DIR = Path("data/incidents")
-OUT_CSV  = Path("data/evidence_eval_results.csv")
+OUT_CSV = Path("data/evidence_eval_results.csv")
 
 FIELDS = [
-    "incident_id", "model", "chaos_type",
-    "accuracy_A", "accuracy_D", "ecs",
-    "lexical_faith_A", "lexical_faith_D",
-    "confidence_A", "confidence_D",
-    "regime_A", "regime_D",
-    "output_A_snippet", "output_D_snippet"
+    "incident_id",
+    "model",
+    "chaos_type",
+    "accuracy_A",
+    "accuracy_D",
+    "ecs",
+    "lexical_faith_A",
+    "lexical_faith_D",
+    "confidence_A",
+    "confidence_D",
+    "regime_A",
+    "regime_D",
+    "output_A_snippet",
+    "output_D_snippet",
 ]
 
 
@@ -49,10 +56,10 @@ def load_raw_incident(incident_id: str) -> dict:
     inc_dir = LOGS_DIR / incident_id
     data = {"incident_id": incident_id}
     for key, fname in [
-        ("pod_logs",        "pod_logs.txt"),
+        ("pod_logs", "pod_logs.txt"),
         ("describe_output", "describe_output.txt"),
-        ("events",          "events.txt"),
-        ("metadata",        "metadata.json"),
+        ("events", "events.txt"),
+        ("metadata", "metadata.json"),
     ]:
         p = inc_dir / fname
         if p.exists():
@@ -73,15 +80,11 @@ def build_condition_prompt(raw: dict, condition: str) -> IncidentInput:
             describe_output=raw.get("describe_output", ""),
             events=raw.get("events", ""),
             alert_name=alert,
-            chaos_metadata=meta
+            chaos_metadata=meta,
         )
     elif condition == "D":
         return IncidentInput(
-            pod_logs="",
-            describe_output="",
-            events="",
-            alert_name=alert,
-            chaos_metadata=meta
+            pod_logs="", describe_output="", events="", alert_name=alert, chaos_metadata=meta
         )
     else:
         raise ValueError(f"Unknown condition: {condition}")
@@ -106,7 +109,7 @@ def evaluate_incident(incident_id: str, model: str, dry_run: bool = False) -> di
                 confidence_score=0.90 if condition == "A" else 0.85,
                 evidence_cited=[],
                 suggested_fix="N/A",
-                kubectl_commands=[]
+                kubectl_commands=[],
             )
         else:
             result, _ = analyze_incident(prompt, model_choice=model)
@@ -116,7 +119,7 @@ def evaluate_incident(incident_id: str, model: str, dry_run: bool = False) -> di
             model_output_text=result.root_cause_description,
             pod_logs=raw.get("pod_logs", ""),
             describe_output=raw.get("describe_output", ""),
-            events=raw.get("events", "")
+            events=raw.get("events", ""),
         )
         regime = classify_regime(rca_acc, faith)
 
@@ -149,7 +152,9 @@ def evaluate_incident(incident_id: str, model: str, dry_run: bool = False) -> di
     }
 
     print(f"  ECS={ecs:+d}  Acc(A)={results['A']['accuracy']}  Acc(D)={results['D']['accuracy']}")
-    print(f"  Faith(A)={results['A']['faithfulness']:.2f}  Faith(D)={results['D']['faithfulness']:.2f}")
+    print(
+        f"  Faith(A)={results['A']['faithfulness']:.2f}  Faith(D)={results['D']['faithfulness']:.2f}"
+    )
     print(f"  Conf(A)={results['A']['confidence']:.2f}  Conf(D)={results['D']['confidence']:.2f}")
     print(f"  Regime: A={results['A']['regime']}, D={results['D']['regime']}")
 
@@ -183,7 +188,9 @@ def summarise(rows: list):
 
         print(f"\n  {m}")
         print(f"    Mean ECS:              {mean_ecs:+.3f}")
-        print(f"    EI rate (ECS=0):       {ei_rate:.0%} ({sum(1 for r in m_rows if r['ecs'] == 0)}/{len(m_rows)})")
+        print(
+            f"    EI rate (ECS=0):       {ei_rate:.0%} ({sum(1 for r in m_rows if r['ecs'] == 0)}/{len(m_rows)})"
+        )
         print(f"    Mean faith (A):        {mean_faith_a:.3f}")
         print(f"    Mean confidence A/D:   {mean_conf_a:.3f} / {mean_conf_d:.3f}")
 
@@ -195,6 +202,7 @@ def summarise(rows: list):
 
 def main():
     from dotenv import load_dotenv
+
     load_dotenv(override=True)
 
     parser = argparse.ArgumentParser(description="Evidence Invariance evaluation")
@@ -205,8 +213,9 @@ def main():
     args = parser.parse_args()
 
     if args.all:
-        incidents = sorted([d.name for d in LOGS_DIR.iterdir()
-                           if d.is_dir() and d.name.startswith("INC-")])
+        incidents = sorted(
+            [d.name for d in LOGS_DIR.iterdir() if d.is_dir() and d.name.startswith("INC-")]
+        )
         models = ["nvidia-llama", "nvidia-mistral", "nvidia-glm47", "nvidia-gptoss20b"]
     else:
         incidents = [args.incident] if args.incident else ["INC-002", "INC-003", "INC-007"]

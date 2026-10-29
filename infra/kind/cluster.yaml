@@ -1,0 +1,23 @@
+# Two nodes so node-scoped failure modes (eviction, pressure, scheduling) are
+# reproducible, not just pod-scoped ones. Single-node Kind cannot express
+# "unschedulable because no node matches" convincingly.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: klrb
+nodes:
+  - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "klrb-role=control"
+  - role: worker
+    kubeadmConfigPatches:
+      - |
+        kind: JoinConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "klrb-role=workload"
+            # Small eviction headroom so memory-pressure scenarios are reachable
+            eviction-hard: "memory.available<200Mi,nodefs.available<5%"

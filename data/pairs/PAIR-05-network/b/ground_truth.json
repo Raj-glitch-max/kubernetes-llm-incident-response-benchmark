@@ -1,0 +1,14 @@
+{
+  "incident_id": "PAIR-05-network-B",
+  "pair_id": "PAIR-05-network",
+  "counterfactual_partner": "PAIR-05-network-A",
+  "symptom": "DependencyUnreachable",
+  "root_cause_label": "ConnectionRefused",
+  "gold_evidence_spans": [
+    {
+      "source": "pod_logs",
+      "text": "wget: can't connect to remote host (10.96.15.177): Connection refused"
+    }
+  ],
+  "captured_from": "live kind cluster, not authored"
+}

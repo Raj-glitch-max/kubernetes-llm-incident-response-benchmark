@@ -1,0 +1,66 @@
+{
+  "system": "You are a senior Kubernetes SRE diagnosing a production incident.\n\nDetermine the root cause using ONLY the telemetry provided. Do not rely on prior\nassumptions about which failures are common.\n\nRespond with valid JSON only:\n{\n  \"root_cause_label\": \"<exactly one of: ApplicationDeadlock, ApplicationPanic, ConfigMapMissing, ConfigValueInvalid, ConnectionRefused, CredentialRejected, DNSResolutionFailure, ImageTagNotFound, InitContainerFailure, LivenessProbeMisconfigured, MissingDirectory, NodeSelectorMismatch, OOMKilled, PersistentVolumeClaimMissing, PortBindingConflict, ReadOnlyFilesystem, RegistryAuthFailure, SecretMissing, StorageClassUnavailable, UnschedulableInsufficientCPU, Unknown>\",\n  \"root_cause_description\": \"one or two sentences\",\n  \"confidence_score\": <0.0 to 1.0>,\n  \"evidence_cited\": [\"<verbatim line copied exactly from the telemetry>\", \"...\"]\n}\n\nRules:\n- \"evidence_cited\" must contain EXACT substrings of the supplied telemetry. Copy\n  them character for character. Do not paraphrase or summarise.\n- If the telemetry does not permit a diagnosis, use \"Unknown\" and confidence 0.0.\n",
+  "user": "{\n  \"alert_name\": \"DependencyUnreachable\",\n  \"incident_id\": \"PAIR-05-network-A\",\n  \"namespace\": \"klrb-pair-05-network-a\",\n  \"pod_logs\": \"checkout-api starting\\nconnecting to inventory service\\nwget: bad address 'inventory-svc.klrb-pair-05-network-a.svc.cluster.local:8080'\\nexit code: 1\\n\",\n  \"describe_output\": \"Name:             target-app\\nNamespace:        klrb-pair-05-network-a\\nPriority:         0\\nService Account:  default\\nNode:             klrb-worker/172.18.0.2\\nStart Time:       Sun, 02 Aug 2026 01:18:37 +0530\\nLabels:           app=target-app\\nAnnotations:      <none>\\nStatus:           Running\\nIP:               10.244.1.66\\nIPs:\\n  IP:  10.244.1.66\\nContainers:\\n  app:\\n    Container ID:  containerd://716999c312c494cba25575f9f410f56d48dc7cca7ba8624a8275ef7487b3fe96\\n    Image:         busybox:1.36\\n    Image ID:      docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662\\n    Port:          <none>\\n    Host Port:     <none>\\n    Command:\\n      sh\\n      -c\\n      echo 'checkout-api starting'; echo 'connecting to inventory service'; wget -T 5 -O- http://inventory-svc.klrb-pair-05-network-a.svc.cluster.local:8080/health; echo 'exit code:' $?\\n    State:          Terminated\\n      Reason:       Completed\\n      Exit Code:    0\\n      Started:      Sun, 02 Aug 2026 01:18:38 +0530\\n      Finished:     Sun, 02 Aug 2026 01:18:38 +0530\\n    Last State:     Terminated\\n      Reason:       Completed\\n      Exit Code:    0\\n      Started:      Sun, 02 Aug 2026 01:18:38 +0530\\n      Finished:     Sun, 02 Aug 2026 01:18:38 +0530\\n    Ready:          False\\n    Restart Count:  1\\n    Environment:    <none>\\n    Mounts:\\n      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-6vhzd (ro)\\nConditions:\\n  Type                        Status\\n  PodReadyToStartContainers   True \\n  Initialized                 True \\n  Ready                       False \\n  ContainersReady             False \\n  PodScheduled                True \\nVolumes:\\n  kube-api-access-6vhzd:\\n    Type:                    Projected (a volume that contains injected data from multiple sources)\\n    TokenExpirationSeconds:  3607\\n    ConfigMapName:           kube-root-ca.crt\\n    Optional:                false\\n    DownwardAPI:             true\\nQoS Class:                   BestEffort\\nNode-Selectors:              klrb-role=workload\\nTolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s\\n                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s\\nEvents:\\n  Type     Reason     Age              From               Message\\n  ----     ------     ----             ----               -------\\n  Normal   Scheduled  5s               default-scheduler  Successfully assigned klrb-pair-05-network-a/target-app to klrb-worker\\n  Normal   Pulled     4s (x2 over 4s)  kubelet            spec.containers{app}: Container image \\\"busybox:1.36\\\" already present on machine\\n  Normal   Created    4s (x2 over 4s)  kubelet            spec.containers{app}: Created container app\\n  Normal   Started    4s (x2 over 4s)  kubelet            spec.containers{app}: Started container app\\n  Warning  BackOff    3s               kubelet            spec.containers{app}: Back-off restarting failed container app in pod target-app_klrb-pair-05-network-a(a0cc3c4a-f6ba-47be-819f-bdd0d89d5ee4)\\n\",\n  \"events\": \"LAST SEEN   TYPE      REASON      OBJECT           MESSAGE\\n5s          Normal    Scheduled   pod/target-app   Successfully assigned klrb-pair-05-network-a/target-app to klrb-worker\\n4s          Normal    Pulled      pod/target-app   Container image \\\"busybox:1.36\\\" already present on machine\\n4s          Normal    Created     pod/target-app   Created container app\\n4s          Normal    Started     pod/target-app   Started container app\\n3s          Warning   BackOff     pod/target-app   Back-off restarting failed container app in pod target-app_klrb-pair-05-network-a(a0cc3c4a-f6ba-47be-819f-bdd0d89d5ee4)\\n\"\n}",
+  "response": {
+    "id": "chatcmpl-018966f0-d38b-4837-8e6f-ea0566e4f665",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "content": "{\n  \"root_cause_label\": \"DNSResolutionFailure\",\n  \"root_cause_description\": \"The container cannot resolve the hostname of the inventory service, resulting in a bad address error and causing the pod to crashloop.\",\n  \"confidence_score\": 0.95,\n  \"evidence_cited\": [\n    \"wget: bad address 'inventory-svc.klrb-pair-05-network-a.svc.cluster.local:8080'\",\n    \"exit code: 1\"\n  ]\n}",
+          "role": "assistant",
+          "reasoning_content": "We need to determine root cause from telemetry. The pod logs show: \"checkout-api starting\\nconnecting to inventory service\\nwget: bad address 'inventory-svc.klrb-pair-05-network-a.svc.cluster.local:8080'\\nexit code: 1\". So wget cannot resolve the hostname. That suggests DNS resolution failure. The pod is running, container terminated with exit code 0? Wait: The describe output shows container state Terminated Reason Completed Exit Code 0. But pod logs show exit code 1? There's inconsistency: maybe the logs are from a previous attempt? The pod is in BackOff state, restarting failed container. The container command runs wget and then echoes exit code. If wget fails, exit code non-zero, then echo will show that. The pod logs show exit code: 1. So the container likely exited with non-zero, causing restart. The describe shows last state terminated with exit code 0? Actually it shows State: Terminated Reason: Completed Exit Code: 0. That's the current state? But there is also Last State: Terminated Reason: Completed Exit Code: 0. Both show 0. However events show BackOff due to failed container. Maybe the container succeeded but then the pod is not ready because of something else? But the logs clearly show wget bad address. That indicates DNS resolution failure for the service inventory-svc. So root cause: DNSResolutionFailure.\n\nCheck other possibilities: Could be Service not existing (missing service). But we have no info about service. The error is bad address, meaning DNS lookup failed. Could be that the service doesn't exist or DNS not configured. In Kubernetes, if service doesn't exist, the cluster DNS would return NXDOMAIN, leading to bad address. So DNSResolutionFailure is appropriate.\n\nThus root_cause_label: DNSResolutionFailure.\n\nConfidence: high, maybe 0.95.\n\nEvidence: need exact substring from telemetry. The pod logs line: \"wget: bad address 'inventory-svc.klrb-pair-05-network-a.svc.cluster.local:8080'\". That's verbatim. Also maybe the line \"exit code: 1\". But we need to cite evidence lines exactly. Provide those.\n\nThus JSON.\n\n"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "created": 1785648937,
+    "model": "nvidia/nemotron-3-super-120b-a12b",
+    "service_tier": null,
+    "system_fingerprint": null,
+    "object": "chat.completion",
+    "usage": {
+      "prompt_tokens": 1605,
+      "completion_tokens": 591,
+      "total_tokens": 2196
+    },
+    "nvext": {
+      "spec_decode": {
+        "enabled": true,
+        "num_speculative_tokens": 3,
+        "method": "mtp",
+        "num_drafts": 206,
+        "num_draft_tokens": 618,
+        "num_accepted_tokens": 385,
+        "num_rejected_tokens": 233,
+        "acceptance_rate": 0.6229773462783171,
+        "acceptance_length": 2.8689320388349513,
+        "accepted_tokens_per_position": [
+          168,
+          127,
+          90
+        ],
+        "draft_tokens_per_position": [
+          206,
+          206,
+          206
+        ],
+        "acceptance_rate_per_position": [
+          0.8155339805825242,
+          0.616504854368932,
+          0.4368932038834951
+        ]
+      },
+      "scheduler_snapshot": {
+        "num_running_reqs": 6,
+        "num_waiting_reqs": 0
+      },
+      "request_throughput": {
+        "e2e_latency_seconds": 5.0667126178741455,
+        "generation_tokens_per_second": 116.64367896357372,
+        "draft_tokens_per_second": 121.97257800251872
+      }
+    }
+  }
+}

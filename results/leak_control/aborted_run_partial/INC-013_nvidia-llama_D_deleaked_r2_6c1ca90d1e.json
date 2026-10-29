@@ -1,0 +1,41 @@
+{
+  "system": "You are an expert Kubernetes Site Reliability Engineer evaluating a production incident.\nYour goal is to parse the given incident context, logs, events, and describe outputs to determine the root cause.\nYou must ONLY reference the provided evidence. Do NOT use external knowledge.\nYour response MUST be valid JSON conforming to the following structure:\n{\n    \"root_cause_description\": \"Detailed explanation of the failure mode\",\n    \"category_label\": \"One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion\",\n    \"confidence_score\": 0.0 to 1.0,\n    \"evidence_cited\": [\"Exact line from pod logs or events that proves the root cause\"],\n    \"suggested_fix\": \"A concise explanation of how to fix this\",\n    \"kubectl_commands\": [\"kubectl describe pod my-pod\", \"kubectl scale deployment --replicas=3\"]\n}\n",
+  "request_user_content": "{\"alert_name\": \"IncidentAlert\", \"pod_logs\": \"\", \"describe_output\": \"\", \"events\": \"\", \"chaos_metadata\": {\"incident_id\": \"INC-013\", \"timestamp\": \"2026-03-09T07:22:14Z\"}}",
+  "response": {
+    "id": "chatcmpl-a75a4776cc890e24",
+    "object": "chat.completion",
+    "created": 1785484761,
+    "model": "meta/llama-3.1-70b-instruct",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Unfortunately, there's no evidence provided in the given incident context. The pod logs, describe output, and events are all empty. Without this information, it's impossible to accurately determine the root cause of the incident.\n\nHowever, I can provide a response that adheres to the required structure and acknowledges the lack of evidence:\n\n```json\n{\n  \"root_cause_description\": \"Insufficient information to determine the root cause.\",\n  \"category_label\": \"Unknown\",\n  \"confidence_score\": 0.0,\n  \"evidence_cited\": [],\n  \"suggested_fix\": \"Collect and review pod logs, describe output, and events to determine the root cause of the incident.\",\n  \"kubectl_commands\": [\"kubectl logs -f <pod_name>\", \"kubectl describe pod <pod_name>\", \"kubectl get events --sort-by=.metadata.creationTimestamp\"]\n}\n```\n\nThis response indicates that there's not enough information to determine the root cause and suggests collecting more data to investigate the incident further. The `kubectl_commands` section provides some general commands that can be used to gather more information about the incident.",
+          "refusal": null,
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "tool_calls": [],
+          "reasoning": null,
+          "reasoning_content": null
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null,
+        "token_ids": null
+      }
+    ],
+    "service_tier": null,
+    "system_fingerprint": null,
+    "usage": {
+      "prompt_tokens": 267,
+      "total_tokens": 490,
+      "completion_tokens": 223,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "kv_transfer_params": null
+  }
+}

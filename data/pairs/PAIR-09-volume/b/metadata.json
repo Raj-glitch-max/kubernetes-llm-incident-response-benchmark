@@ -1,0 +1,7 @@
+{
+  "incident_id": "PAIR-09-volume-B",
+  "timestamp": "2026-08-02T04:39:00Z",
+  "alert_name": "PodStartupFailure",
+  "namespace": "klrb-pair-09-volume-b",
+  "cluster": "kind v1.31.2 (2 nodes)"
+}

@@ -1,0 +1,41 @@
+{
+  "system": "You are an expert Kubernetes Site Reliability Engineer evaluating a production incident.\nYour goal is to parse the given incident context, logs, events, and describe outputs to determine the root cause.\nYou must ONLY reference the provided evidence. Do NOT use external knowledge.\nYour response MUST be valid JSON conforming to the following structure:\n{\n    \"root_cause_description\": \"Detailed explanation of the failure mode\",\n    \"category_label\": \"One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion\",\n    \"confidence_score\": 0.0 to 1.0,\n    \"evidence_cited\": [\"Exact line from pod logs or events that proves the root cause\"],\n    \"suggested_fix\": \"A concise explanation of how to fix this\",\n    \"kubectl_commands\": [\"kubectl describe pod my-pod\", \"kubectl scale deployment --replicas=3\"]\n}\n",
+  "request_user_content": "{\"alert_name\": \"NetworkFailure\", \"pod_logs\": \"\", \"describe_output\": \"\", \"events\": \"\", \"chaos_metadata\": {\"incident_id\": \"INC-013\", \"timestamp\": \"2026-03-09T07:22:14Z\", \"chaos_type\": \"network_partition\", \"ground_truth_category\": \"NetworkFailure\"}}",
+  "response": {
+    "id": "chatcmpl-a255cb0bb43ed2d0",
+    "object": "chat.completion",
+    "created": 1785484904,
+    "model": "openai/gpt-oss-20b",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n    \"root_cause_description\": \"The incident was caused by a network partition that prevented pods from communicating with each other or external services. This is consistent with the alert name and the ground truth category of the chaos experiment.\",\n    \"category_label\": \"NetworkFailure\",\n    \"confidence_score\": 0.1,\n    \"evidence_cited\": [],\n    \"suggested_fix\": \"Verify network connectivity between affected pods and services, check for any recent network policy changes or firewall rules that might be blocking traffic, and restore normal routing once the partition is resolved.\",\n    \"kubectl_commands\": [\n        \"kubectl describe pod <pod-name> -n <namespace>\",\n        \"kubectl get events -n <namespace>\"\n    ]\n}",
+          "refusal": null,
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "tool_calls": [],
+          "reasoning": "We have to produce JSON with fields. We have evidence from logs, describe_output, events. But they are empty strings. There's no evidence. We must only reference provided evidence. Since there is no evidence, we cannot determine root cause. But we must produce something. Maybe we can use the alert_name and chaos_metadata ground_truth_category. The root cause description should align with NetworkFailure. But we must cite evidence. Since no evidence lines, we cannot cite. Maybe we can say no evidence found. But we must still produce JSON. The evidence_cited array should be empty or maybe we can provide a placeholder. But we must only reference provided evidence. So we can leave evidence_cited empty array. Confidence_score maybe low due to lack of evidence. Maybe 0.1. suggested_fix: \"Check network connectivity, ensure no partitions, verify network policies.\" kubectl_commands: maybe \"kubectl get events -n <namespace>\" or \"kubectl describe pod\". But we must provide at least two commands. We'll produce generic commands. Use \"kubectl describe pod my-pod\" and \"kubectl get events\". Let's produce JSON.",
+          "reasoning_content": "We have to produce JSON with fields. We have evidence from logs, describe_output, events. But they are empty strings. There's no evidence. We must only reference provided evidence. Since there is no evidence, we cannot determine root cause. But we must produce something. Maybe we can use the alert_name and chaos_metadata ground_truth_category. The root cause description should align with NetworkFailure. But we must cite evidence. Since no evidence lines, we cannot cite. Maybe we can say no evidence found. But we must still produce JSON. The evidence_cited array should be empty or maybe we can provide a placeholder. But we must only reference provided evidence. So we can leave evidence_cited empty array. Confidence_score maybe low due to lack of evidence. Maybe 0.1. suggested_fix: \"Check network connectivity, ensure no partitions, verify network policies.\" kubectl_commands: maybe \"kubectl get events -n <namespace>\" or \"kubectl describe pod\". But we must provide at least two commands. We'll produce generic commands. Use \"kubectl describe pod my-pod\" and \"kubectl get events\". Let's produce JSON."
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null,
+        "token_ids": null
+      }
+    ],
+    "service_tier": null,
+    "system_fingerprint": null,
+    "usage": {
+      "prompt_tokens": 325,
+      "total_tokens": 717,
+      "completion_tokens": 392,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "kv_transfer_params": null
+  }
+}

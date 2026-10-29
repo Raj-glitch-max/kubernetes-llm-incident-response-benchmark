@@ -1,0 +1,30 @@
+{
+  "incident_id": "PAIR-03-imagepull-B",
+  "pair_id": "PAIR-03-imagepull",
+  "counterfactual_partner": "PAIR-03-imagepull-A",
+  "symptom": "ImagePullFailure",
+  "root_cause_label": "RegistryAuthFailure",
+  "gold_evidence_spans": [
+    {
+      "source": "describe_output",
+      "text": "Reason:       ErrImagePull"
+    },
+    {
+      "source": "describe_output",
+      "text": "Warning  Failed     4s    kubelet            spec.containers{app}: Failed to pull image \"ghcr.io/klrb-private-registry/internal-service:v2\": failed to pull and unpack image \"ghcr.io/klrb-private-registry/internal-service:v2\": failed to resolve reference \"ghcr.io/klrb-private-registry/internal-service:v2\": failed to authorize: failed to fetch anonymous token: unexpected status from GET request to https://ghcr.io/token?scope=repository%3Aklrb-private-registry%2Finternal-service%3Apull&service=ghcr.io: 403 Forbidden"
+    },
+    {
+      "source": "describe_output",
+      "text": "Warning  Failed     4s    kubelet            spec.containers{app}: Error: ErrImagePull"
+    },
+    {
+      "source": "events",
+      "text": "4s          Warning   Failed      pod/target-app   Failed to pull image \"ghcr.io/klrb-private-registry/internal-service:v2\": failed to pull and unpack image \"ghcr.io/klrb-private-registry/internal-service:v2\": failed to resolve reference \"ghcr.io/klrb-private-registry/internal-service:v2\": failed to authorize: failed to fetch anonymous token: unexpected status from GET request to https://ghcr.io/token?scope=repository%3Aklrb-private-registry%2Finternal-service%3Apull&service=ghcr.io: 403 Forbidden"
+    },
+    {
+      "source": "events",
+      "text": "4s          Warning   Failed      pod/target-app   Error: ErrImagePull"
+    }
+  ],
+  "captured_from": "live kind cluster, not authored"
+}

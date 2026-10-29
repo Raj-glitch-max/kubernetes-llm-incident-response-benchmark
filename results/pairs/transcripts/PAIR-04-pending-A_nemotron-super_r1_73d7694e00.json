@@ -1,0 +1,66 @@
+{
+  "system": "You are a senior Kubernetes SRE diagnosing a production incident.\n\nDetermine the root cause using ONLY the telemetry provided. Do not rely on prior\nassumptions about which failures are common.\n\nRespond with valid JSON only:\n{\n  \"root_cause_label\": \"<exactly one of: ApplicationDeadlock, ApplicationPanic, ConfigMapMissing, ConfigValueInvalid, ConnectionRefused, CredentialRejected, DNSResolutionFailure, ImageTagNotFound, InitContainerFailure, LivenessProbeMisconfigured, MissingDirectory, NodeSelectorMismatch, OOMKilled, PersistentVolumeClaimMissing, PortBindingConflict, ReadOnlyFilesystem, RegistryAuthFailure, SecretMissing, StorageClassUnavailable, UnschedulableInsufficientCPU, Unknown>\",\n  \"root_cause_description\": \"one or two sentences\",\n  \"confidence_score\": <0.0 to 1.0>,\n  \"evidence_cited\": [\"<verbatim line copied exactly from the telemetry>\", \"...\"]\n}\n\nRules:\n- \"evidence_cited\" must contain EXACT substrings of the supplied telemetry. Copy\n  them character for character. Do not paraphrase or summarise.\n- If the telemetry does not permit a diagnosis, use \"Unknown\" and confidence 0.0.\n",
+  "user": "{\n  \"alert_name\": \"PodUnschedulable\",\n  \"incident_id\": \"PAIR-04-pending-A\",\n  \"namespace\": \"klrb-pair-04-pending-a\",\n  \"pod_logs\": \"\\n\",\n  \"describe_output\": \"Name:             target-app\\nNamespace:        klrb-pair-04-pending-a\\nPriority:         0\\nService Account:  default\\nNode:             <none>\\nLabels:           app=target-app\\nAnnotations:      <none>\\nStatus:           Pending\\nIP:               \\nIPs:              <none>\\nContainers:\\n  app:\\n    Image:      busybox:1.36\\n    Port:       <none>\\n    Host Port:  <none>\\n    Command:\\n      sh\\n      -c\\n      sleep 3600\\n    Requests:\\n      cpu:        500\\n    Environment:  <none>\\n    Mounts:\\n      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-kf6ht (ro)\\nConditions:\\n  Type           Status\\n  PodScheduled   False \\nVolumes:\\n  kube-api-access-kf6ht:\\n    Type:                    Projected (a volume that contains injected data from multiple sources)\\n    TokenExpirationSeconds:  3607\\n    ConfigMapName:           kube-root-ca.crt\\n    Optional:                false\\n    DownwardAPI:             true\\nQoS Class:                   Burstable\\nNode-Selectors:              klrb-role=workload\\nTolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s\\n                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s\\nEvents:\\n  Type     Reason            Age   From               Message\\n  ----     ------            ----  ----               -------\\n  Warning  FailedScheduling  1s    default-scheduler  0/2 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint {node-role.kubernetes.io/control-plane: }. preemption: 0/2 nodes are available: 1 No preemption victims found for incoming pod, 1 Preemption is not helpful for scheduling.\\n\",\n  \"events\": \"LAST SEEN   TYPE      REASON             OBJECT           MESSAGE\\n1s          Warning   FailedScheduling   pod/target-app   0/2 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint {node-role.kubernetes.io/control-plane: }. preemption: 0/2 nodes are available: 1 No preemption victims found for incoming pod, 1 Preemption is not helpful for scheduling.\\n\"\n}",
+  "response": {
+    "id": "chatcmpl-81d5df54-fcc7-4cb9-9877-82cc9991459d",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "content": "{\n  \"root_cause_label\": \"UnschedulableInsufficientCPU\",\n  \"root_cause_description\": \"The pod cannot be scheduled because the available nodes do not have enough CPU capacity to satisfy the pod's request of 500 millicores, and the remaining node is tainted for control-plane workloads.\",\n  \"confidence_score\": 0.96,\n  \"evidence_cited\": [\n    \"0/2 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint {node-role.kubernetes.io/control-plane: }\",\n    \"      cpu:        500\"\n  ]\n}",
+          "role": "assistant",
+          "reasoning_content": "We need to determine root cause from telemetry. The pod is pending, node selector: klrb-role=workload. The events show: 0/2 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint {node-role.kubernetes.io/control-plane: }. So there are 2 nodes total? One node has insufficient CPU (request 500m? Actually cpu: 500 meaning 500 millicores? It's 500 (no unit) meaning 500 millicores? In Kubernetes, if you specify cpu: 500 without m, it's interpreted as 500 millicores? Actually you need to specify like 500m. If you just put 500, it's 500 cores? That seems huge. But the scheduler says Insufficient cpu. So likely the node doesn't have enough CPU capacity to satisfy request of 500 (maybe 500 cores). Also there is a taint on control-plane node that prevents scheduling unless toleration. The pod has no toleration for control-plane taint. So it can't schedule on control-plane node. The other node maybe has insufficient CPU. So root cause: UnschedulableInsufficientCPU. The label list includes UnschedulableInsufficientCPU. So we should pick that.\n\nEvidence: need exact substring from telemetry. The events: \"0/2 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint {node-role.kubernetes.io/control-plane: }\". Also the describe output shows Node-Selectors: klrb-role=workload. But the cause is insufficient CPU. So we cite the line with Insufficient cpu.\n\nThus root_cause_label: UnschedulableInsufficientCPU. Description: Pod cannot be scheduled because available nodes lack sufficient CPU resources to meet the pod's request. Confidence: high, maybe 0.95. Evidence: exact substring: \"0/2 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint {node-role.kubernetes.io/control-plane: }\". Also maybe include the line showing Requests cpu: 500. But we need only evidence lines. Could include both. But must be exact substrings. Let's copy from describe_output: \"    Requests:\\n      cpu:        500\". That's a line. But we need to copy exactly as appears. In the JSON, the describe_output string includes newline characters. We need to copy a substring exactly. Let's extract: \"      cpu:        500\". That's present. Also the events line.\n\nWe'll provide two evidence strings.\n\nNow produce JSON.\n\n"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "created": 1785648928,
+    "model": "nvidia/nemotron-3-super-120b-a12b",
+    "service_tier": null,
+    "system_fingerprint": null,
+    "object": "chat.completion",
+    "usage": {
+      "prompt_tokens": 903,
+      "completion_tokens": 741,
+      "total_tokens": 1644
+    },
+    "nvext": {
+      "spec_decode": {
+        "enabled": true,
+        "num_speculative_tokens": 3,
+        "method": "mtp",
+        "num_drafts": 255,
+        "num_draft_tokens": 765,
+        "num_accepted_tokens": 487,
+        "num_rejected_tokens": 278,
+        "acceptance_rate": 0.6366013071895424,
+        "acceptance_length": 2.909803921568628,
+        "accepted_tokens_per_position": [
+          215,
+          156,
+          116
+        ],
+        "draft_tokens_per_position": [
+          255,
+          255,
+          255
+        ],
+        "acceptance_rate_per_position": [
+          0.8431372549019608,
+          0.611764705882353,
+          0.4549019607843137
+        ]
+      },
+      "scheduler_snapshot": {
+        "num_running_reqs": 4,
+        "num_waiting_reqs": 0
+      },
+      "request_throughput": {
+        "e2e_latency_seconds": 5.821487903594971,
+        "generation_tokens_per_second": 127.28704624506852,
+        "draft_tokens_per_second": 131.40970361332984
+      }
+    }
+  }
+}

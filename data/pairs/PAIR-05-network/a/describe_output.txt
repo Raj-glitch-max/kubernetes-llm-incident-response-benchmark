@@ -1,0 +1,64 @@
+Name:             target-app
+Namespace:        klrb-pair-05-network-a
+Priority:         0
+Service Account:  default
+Node:             klrb-worker/172.18.0.2
+Start Time:       Sun, 02 Aug 2026 01:18:37 +0530
+Labels:           app=target-app
+Annotations:      <none>
+Status:           Running
+IP:               10.244.1.66
+IPs:
+  IP:  10.244.1.66
+Containers:
+  app:
+    Container ID:  containerd://716999c312c494cba25575f9f410f56d48dc7cca7ba8624a8275ef7487b3fe96
+    Image:         busybox:1.36
+    Image ID:      docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      sh
+      -c
+      echo 'checkout-api starting'; echo 'connecting to inventory service'; wget -T 5 -O- http://inventory-svc.klrb-pair-05-network-a.svc.cluster.local:8080/health; echo 'exit code:' $?
+    State:          Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Sun, 02 Aug 2026 01:18:38 +0530
+      Finished:     Sun, 02 Aug 2026 01:18:38 +0530
+    Last State:     Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Sun, 02 Aug 2026 01:18:38 +0530
+      Finished:     Sun, 02 Aug 2026 01:18:38 +0530
+    Ready:          False
+    Restart Count:  1
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-6vhzd (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-6vhzd:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              klrb-role=workload
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age              From               Message
+  ----     ------     ----             ----               -------
+  Normal   Scheduled  5s               default-scheduler  Successfully assigned klrb-pair-05-network-a/target-app to klrb-worker
+  Normal   Pulled     4s (x2 over 4s)  kubelet            spec.containers{app}: Container image "busybox:1.36" already present on machine
+  Normal   Created    4s (x2 over 4s)  kubelet            spec.containers{app}: Created container app
+  Normal   Started    4s (x2 over 4s)  kubelet            spec.containers{app}: Started container app
+  Warning  BackOff    3s               kubelet            spec.containers{app}: Back-off restarting failed container app in pod target-app_klrb-pair-05-network-a(a0cc3c4a-f6ba-47be-819f-bdd0d89d5ee4)

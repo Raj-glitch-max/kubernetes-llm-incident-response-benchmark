@@ -1,0 +1,41 @@
+{
+  "system": "You are a senior Kubernetes SRE diagnosing a production incident.\n\nDetermine the root cause using ONLY the telemetry provided. Do not rely on prior\nassumptions about which failures are common.\n\nRespond with valid JSON only:\n{\n  \"root_cause_label\": \"<exactly one of: ApplicationDeadlock, ApplicationPanic, ConfigMapMissing, ConfigValueInvalid, ConnectionRefused, CredentialRejected, DNSResolutionFailure, ImageTagNotFound, InitContainerFailure, LivenessProbeMisconfigured, MissingDirectory, NodeSelectorMismatch, OOMKilled, PersistentVolumeClaimMissing, PortBindingConflict, ReadOnlyFilesystem, RegistryAuthFailure, SecretMissing, StorageClassUnavailable, UnschedulableInsufficientCPU, Unknown>\",\n  \"root_cause_description\": \"one or two sentences\",\n  \"confidence_score\": <0.0 to 1.0>,\n  \"evidence_cited\": [\"<verbatim line copied exactly from the telemetry>\", \"...\"]\n}\n\nRules:\n- \"evidence_cited\" must contain EXACT substrings of the supplied telemetry. Copy\n  them character for character. Do not paraphrase or summarise.\n- If the telemetry does not permit a diagnosis, use \"Unknown\" and confidence 0.0.\n",
+  "user": "{\n  \"alert_name\": \"PodStartupFailure\",\n  \"incident_id\": \"PAIR-09-volume-B\",\n  \"namespace\": \"klrb-pair-09-volume-b\",\n  \"pod_logs\": \"\\n\",\n  \"describe_output\": \"Name:             target-app\\nNamespace:        klrb-pair-09-volume-b\\nPriority:         0\\nService Account:  default\\nNode:             <none>\\nLabels:           app=target-app\\nAnnotations:      <none>\\nStatus:           Pending\\nIP:               \\nIPs:              <none>\\nContainers:\\n  app:\\n    Image:      busybox:1.36\\n    Port:       <none>\\n    Host Port:  <none>\\n    Command:\\n      sh\\n      -c\\n      sleep 3600\\n    Environment:  <none>\\n    Mounts:\\n      /data from data (rw)\\n      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-sk69p (ro)\\nConditions:\\n  Type           Status\\n  PodScheduled   False \\nVolumes:\\n  data:\\n    Type:       PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)\\n    ClaimName:  app-data\\n    ReadOnly:   false\\n  kube-api-access-sk69p:\\n    Type:                    Projected (a volume that contains injected data from multiple sources)\\n    TokenExpirationSeconds:  3607\\n    ConfigMapName:           kube-root-ca.crt\\n    Optional:                false\\n    DownwardAPI:             true\\nQoS Class:                   BestEffort\\nNode-Selectors:              klrb-role=workload\\nTolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s\\n                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s\\nEvents:\\n  Type     Reason            Age   From               Message\\n  ----     ------            ----  ----               -------\\n  Warning  FailedScheduling  1s    default-scheduler  0/2 nodes are available: pod has unbound immediate PersistentVolumeClaims. preemption: 0/2 nodes are available: 2 Preemption is not helpful for scheduling.\\n\",\n  \"events\": \"LAST SEEN   TYPE      REASON             OBJECT           MESSAGE\\n1s          Warning   FailedScheduling   pod/target-app   0/2 nodes are available: pod has unbound immediate PersistentVolumeClaims. preemption: 0/2 nodes are available: 2 Preemption is not helpful for scheduling.\\n2s          Warning   ProvisioningFailed   persistentvolumeclaim/app-data   storageclass.storage.k8s.io \\\"fast-nvme-tier0\\\" not found\\n\"\n}",
+  "response": {
+    "id": "chatcmpl-911640f501038af1",
+    "object": "chat.completion",
+    "created": 1785649169,
+    "model": "openai/gpt-oss-20b",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"root_cause_label\": \"StorageClassUnavailable\",\n  \"root_cause_description\": \"The pod cannot be scheduled because its PersistentVolumeClaim references a storage class that does not exist in the cluster.\",\n  \"confidence_score\": 0.95,\n  \"evidence_cited\": [\n    \"FailedScheduling 0/2 nodes are available: pod has unbound immediate PersistentVolumeClaims.\",\n    \"ProvisioningFailed   persistentvolumeclaim/app-data   storageclass.storage.k8s.io \\\"fast-nvme-tier0\\\" not found\"\n  ]\n}",
+          "refusal": null,
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "tool_calls": [],
+          "reasoning": "We need to determine root cause. Telemetry shows pod pending, unbound PVC, storageclass not found. So root cause likely PersistentVolumeClaimMissing? Actually the PVC exists but storageclass not found. That is a storage class unavailable. The root cause label options: PersistentVolumeClaimMissing, StorageClassUnavailable, etc. The storageclass \"fast-nvme-tier0\" not found. So root cause: StorageClassUnavailable. Provide description: The pod cannot schedule because the referenced storage class for its PVC does not exist. Confidence high. Evidence: lines with \"storageclass.storage.k8s.io \\\"fast-nvme-tier0\\\" not found\". Also \"FailedScheduling 0/2 nodes are available: pod has unbound immediate PersistentVolumeClaims.\" So root cause: StorageClassUnavailable. Provide JSON.",
+          "reasoning_content": "We need to determine root cause. Telemetry shows pod pending, unbound PVC, storageclass not found. So root cause likely PersistentVolumeClaimMissing? Actually the PVC exists but storageclass not found. That is a storage class unavailable. The root cause label options: PersistentVolumeClaimMissing, StorageClassUnavailable, etc. The storageclass \"fast-nvme-tier0\" not found. So root cause: StorageClassUnavailable. Provide description: The pod cannot schedule because the referenced storage class for its PVC does not exist. Confidence high. Evidence: lines with \"storageclass.storage.k8s.io \\\"fast-nvme-tier0\\\" not found\". Also \"FailedScheduling 0/2 nodes are available: pod has unbound immediate PersistentVolumeClaims.\" So root cause: StorageClassUnavailable. Provide JSON."
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null,
+        "token_ids": null
+      }
+    ],
+    "service_tier": null,
+    "system_fingerprint": null,
+    "usage": {
+      "prompt_tokens": 901,
+      "total_tokens": 1190,
+      "completion_tokens": 289,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "kv_transfer_params": null
+  }
+}

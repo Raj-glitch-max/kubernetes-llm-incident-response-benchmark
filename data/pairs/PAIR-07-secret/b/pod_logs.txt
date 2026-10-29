@@ -1,0 +1,9 @@
+===== previous container instance =====
+connecting to postgres primary at db-primary:5432
+presenting credentials for role app_rw
+FATAL: password authentication failed for user "app_rw"
+
+===== current container instance =====
+connecting to postgres primary at db-primary:5432
+presenting credentials for role app_rw
+FATAL: password authentication failed for user "app_rw"

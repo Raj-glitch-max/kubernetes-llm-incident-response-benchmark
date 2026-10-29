@@ -1,0 +1,14 @@
+{
+  "incident_id": "PAIR-05-network-A",
+  "pair_id": "PAIR-05-network",
+  "counterfactual_partner": "PAIR-05-network-B",
+  "symptom": "DependencyUnreachable",
+  "root_cause_label": "DNSResolutionFailure",
+  "gold_evidence_spans": [
+    {
+      "source": "pod_logs",
+      "text": "wget: bad address 'inventory-svc.klrb-pair-05-network-a.svc.cluster.local:8080'"
+    }
+  ],
+  "captured_from": "live kind cluster, not authored"
+}

@@ -1,0 +1,66 @@
+{
+  "system": "You are a senior Kubernetes SRE diagnosing a production incident.\n\nDetermine the root cause using ONLY the telemetry provided. Do not rely on prior\nassumptions about which failures are common.\n\nRespond with valid JSON only:\n{\n  \"root_cause_label\": \"<exactly one of: ApplicationDeadlock, ApplicationPanic, ConfigMapMissing, ConfigValueInvalid, ConnectionRefused, CredentialRejected, DNSResolutionFailure, ImageTagNotFound, InitContainerFailure, LivenessProbeMisconfigured, MissingDirectory, NodeSelectorMismatch, OOMKilled, PersistentVolumeClaimMissing, PortBindingConflict, ReadOnlyFilesystem, RegistryAuthFailure, SecretMissing, StorageClassUnavailable, UnschedulableInsufficientCPU, Unknown>\",\n  \"root_cause_description\": \"one or two sentences\",\n  \"confidence_score\": <0.0 to 1.0>,\n  \"evidence_cited\": [\"<verbatim line copied exactly from the telemetry>\", \"...\"]\n}\n\nRules:\n- \"evidence_cited\" must contain EXACT substrings of the supplied telemetry. Copy\n  them character for character. Do not paraphrase or summarise.\n- If the telemetry does not permit a diagnosis, use \"Unknown\" and confidence 0.0.\n",
+  "user": "{\n  \"alert_name\": \"PodStartupFailure\",\n  \"incident_id\": \"PAIR-08-initcontainer-A\",\n  \"namespace\": \"klrb-pair-08-initcontainer-a\",\n  \"pod_logs\": \"===== initContainer db-migrate =====\\nrunning schema migration 0042_add_index\\nERROR: migration 0042 failed: relation orders already has index idx_orders_created\\n\\n\\n\",\n  \"describe_output\": \"Name:             target-app\\nNamespace:        klrb-pair-08-initcontainer-a\\nPriority:         0\\nService Account:  default\\nNode:             klrb-worker/172.18.0.2\\nStart Time:       Sun, 02 Aug 2026 01:19:42 +0530\\nLabels:           app=target-app\\nAnnotations:      <none>\\nStatus:           Pending\\nIP:               10.244.1.73\\nIPs:\\n  IP:  10.244.1.73\\nInit Containers:\\n  db-migrate:\\n    Container ID:  containerd://d9acf4c67a23581eaf3f8854eed6b574b34e6c55560c2839784600fc7b51962e\\n    Image:         python:3.12-alpine\\n    Image ID:      docker.io/library/import-2026-08-01@sha256:2312616cba508a72fca223882367a605e6502ce875955b3725f00d3803b4ebc6\\n    Port:          <none>\\n    Host Port:     <none>\\n    Command:\\n      python\\n      /app/migrate.py\\n    State:          Terminated\\n      Reason:       Error\\n      Exit Code:    1\\n      Started:      Sun, 02 Aug 2026 01:19:44 +0530\\n      Finished:     Sun, 02 Aug 2026 01:19:44 +0530\\n    Last State:     Terminated\\n      Reason:       Error\\n      Exit Code:    1\\n      Started:      Sun, 02 Aug 2026 01:19:43 +0530\\n      Finished:     Sun, 02 Aug 2026 01:19:43 +0530\\n    Ready:          False\\n    Restart Count:  1\\n    Environment:    <none>\\n    Mounts:\\n      /app from src (rw)\\n      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-sl9tr (ro)\\nContainers:\\n  app:\\n    Container ID:  \\n    Image:         python:3.12-alpine\\n    Image ID:      \\n    Port:          <none>\\n    Host Port:     <none>\\n    Command:\\n      sleep\\n      3600\\n    State:          Waiting\\n      Reason:       PodInitializing\\n    Ready:          False\\n    Restart Count:  0\\n    Environment:    <none>\\n    Mounts:\\n      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-sl9tr (ro)\\nConditions:\\n  Type                        Status\\n  PodReadyToStartContainers   True \\n  Initialized                 False \\n  Ready                       False \\n  ContainersReady             False \\n  PodScheduled                True \\nVolumes:\\n  src:\\n    Type:      ConfigMap (a volume populated by a ConfigMap)\\n    Name:      migrate-src\\n    Optional:  false\\n  kube-api-access-sl9tr:\\n    Type:                    Projected (a volume that contains injected data from multiple sources)\\n    TokenExpirationSeconds:  3607\\n    ConfigMapName:           kube-root-ca.crt\\n    Optional:                false\\n    DownwardAPI:             true\\nQoS Class:                   BestEffort\\nNode-Selectors:              klrb-role=workload\\nTolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s\\n                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s\\nEvents:\\n  Type     Reason     Age              From               Message\\n  ----     ------     ----             ----               -------\\n  Normal   Scheduled  5s               default-scheduler  Successfully assigned klrb-pair-08-initcontainer-a/target-app to klrb-worker\\n  Normal   Pulled     4s (x2 over 4s)  kubelet            spec.initContainers{db-migrate}: Container image \\\"python:3.12-alpine\\\" already present on machine\\n  Normal   Created    4s (x2 over 4s)  kubelet            spec.initContainers{db-migrate}: Created container db-migrate\\n  Normal   Started    3s (x2 over 4s)  kubelet            spec.initContainers{db-migrate}: Started container db-migrate\\n  Warning  BackOff    3s               kubelet            spec.initContainers{db-migrate}: Back-off restarting failed container db-migrate in pod target-app_klrb-pair-08-initcontainer-a(29004d93-6ee5-403d-b312-de6ff97bdc03)\\n\",\n  \"events\": \"LAST SEEN   TYPE      REASON      OBJECT           MESSAGE\\n5s          Normal    Scheduled   pod/target-app   Successfully assigned klrb-pair-08-initcontainer-a/target-app to klrb-worker\\n4s          Normal    Pulled      pod/target-app   Container image \\\"python:3.12-alpine\\\" already present on machine\\n4s          Normal    Created     pod/target-app   Created container db-migrate\\n3s          Normal    Started     pod/target-app   Started container db-migrate\\n3s          Warning   BackOff     pod/target-app   Back-off restarting failed container db-migrate in pod target-app_klrb-pair-08-initcontainer-a(29004d93-6ee5-403d-b312-de6ff97bdc03)\\n\"\n}",
+  "response": {
+    "id": "chatcmpl-a6c14127-c00d-4c6e-9632-e257a0543409",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "content": "{\n  \"root_cause_label\": \"InitContainerFailure\",\n  \"root_cause_description\": \"The init container db-migrate terminated with an error because the migration script failed to apply a duplicate index on the orders table.\",\n  \"confidence_score\": 0.95,\n  \"evidence_cited\": [\n    \"ERROR: migration 0042 failed: relation orders already has index idx_orders_created\",\n    \"State:          Terminated\\n      Reason:       Error\\n      Exit Code:    1\"\n  ]\n}",
+          "role": "assistant",
+          "reasoning_content": "We need to determine root cause from telemetry. The pod logs show initContainer db-migrate running schema migration, error: \"ERROR: migration 0042 failed: relation orders already has index idx_orders_created\". So the init container failed because migration script encountered an error (application-level error). The pod is Pending because init container failed repeatedly (BackOff). The root cause is application error in init container: migration failure due to duplicate index. This is not a Kubernetes infrastructure issue; it's an application logic error. Among the given labels, which matches? Options: ApplicationDeadlock, ApplicationPanic, ConfigMapMissing, ConfigValueInvalid, ConnectionRefused, CredentialRejected, DNSResolutionFailure, ImageTagNotFound, InitContainerFailure, LivenessProbeMisconfigured, MissingDirectory, NodeSelectorMismatch, OOMKilled, PersistentVolumeClaimMissing, PortBindingConflict, ReadOnlyFilesystem, RegistryAuthFailure, SecretMissing, StorageClassUnavailable, UnschedulableInsufficientCPU, Unknown.\n\nWe have InitContainerFailure as a label. That seems appropriate: the init container failed (Error). The description: \"Init container db-migrate failed due to migration error: relation orders already has index idx_orders_created\". That's an InitContainerFailure. Provide confidence high.\n\nEvidence: need exact substrings from telemetry. We can cite the pod logs line: \"ERROR: migration 0042 failed: relation orders already has index idx_orders_created\". Also maybe the describe output showing State: Terminated Reason: Error Exit Code: 1 for db-migrate. Provide those.\n\nThus root_cause_label: InitContainerFailure.\n\nNow produce JSON.\n\n"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "created": 1785648979,
+    "model": "nvidia/nemotron-3-super-120b-a12b",
+    "service_tier": null,
+    "system_fingerprint": null,
+    "object": "chat.completion",
+    "usage": {
+      "prompt_tokens": 1780,
+      "completion_tokens": 463,
+      "total_tokens": 2243
+    },
+    "nvext": {
+      "spec_decode": {
+        "enabled": true,
+        "num_speculative_tokens": 3,
+        "method": "mtp",
+        "num_drafts": 148,
+        "num_draft_tokens": 444,
+        "num_accepted_tokens": 316,
+        "num_rejected_tokens": 128,
+        "acceptance_rate": 0.7117117117117117,
+        "acceptance_length": 3.135135135135135,
+        "accepted_tokens_per_position": [
+          125,
+          105,
+          86
+        ],
+        "draft_tokens_per_position": [
+          148,
+          148,
+          148
+        ],
+        "acceptance_rate_per_position": [
+          0.8445945945945946,
+          0.7094594594594594,
+          0.581081081081081
+        ]
+      },
+      "scheduler_snapshot": {
+        "num_running_reqs": 11,
+        "num_waiting_reqs": 0
+      },
+      "request_throughput": {
+        "e2e_latency_seconds": 4.138432741165161,
+        "generation_tokens_per_second": 111.87810191875778,
+        "draft_tokens_per_second": 107.28699190481306
+      }
+    }
+  }
+}

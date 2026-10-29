@@ -1,0 +1,30 @@
+{
+  "incident_id": "PAIR-03-imagepull-A",
+  "pair_id": "PAIR-03-imagepull",
+  "counterfactual_partner": "PAIR-03-imagepull-B",
+  "symptom": "ImagePullFailure",
+  "root_cause_label": "ImageTagNotFound",
+  "gold_evidence_spans": [
+    {
+      "source": "describe_output",
+      "text": "Reason:       ErrImagePull"
+    },
+    {
+      "source": "describe_output",
+      "text": "Warning  Failed     3s    kubelet            spec.containers{app}: Failed to pull image \"busybox:tag-does-not-exist-20260802\": rpc error: code = NotFound desc = failed to pull and unpack image \"docker.io/library/busybox:tag-does-not-exist-20260802\": failed to resolve reference \"docker.io/library/busybox:tag-does-not-exist-20260802\": docker.io/library/busybox:tag-does-not-exist-20260802: not found"
+    },
+    {
+      "source": "describe_output",
+      "text": "Warning  Failed     3s    kubelet            spec.containers{app}: Error: ErrImagePull"
+    },
+    {
+      "source": "events",
+      "text": "3s          Warning   Failed      pod/target-app   Failed to pull image \"busybox:tag-does-not-exist-20260802\": rpc error: code = NotFound desc = failed to pull and unpack image \"docker.io/library/busybox:tag-does-not-exist-20260802\": failed to resolve reference \"docker.io/library/busybox:tag-does-not-exist-20260802\": docker.io/library/busybox:tag-does-not-exist-20260802: not found"
+    },
+    {
+      "source": "events",
+      "text": "3s          Warning   Failed      pod/target-app   Error: ErrImagePull"
+    }
+  ],
+  "captured_from": "live kind cluster, not authored"
+}

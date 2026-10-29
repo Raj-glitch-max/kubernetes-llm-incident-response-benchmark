@@ -1,0 +1,3 @@
+api server listening on :8080
+worker pool initialised (size=4)
+request handler blocked: worker pool exhausted, no threads available

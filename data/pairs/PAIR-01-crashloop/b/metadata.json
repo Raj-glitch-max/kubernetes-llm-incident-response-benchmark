@@ -1,0 +1,7 @@
+{
+  "incident_id": "PAIR-01-crashloop-B",
+  "timestamp": "2026-08-01T19:48:07Z",
+  "alert_name": "PodCrashLooping",
+  "namespace": "klrb-pair-01-crashloop-b",
+  "cluster": "kind v1.31.2 (2 nodes)"
+}

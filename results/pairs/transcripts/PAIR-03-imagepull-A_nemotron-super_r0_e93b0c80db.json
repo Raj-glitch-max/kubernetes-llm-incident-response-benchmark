@@ -1,0 +1,66 @@
+{
+  "system": "You are a senior Kubernetes SRE diagnosing a production incident.\n\nDetermine the root cause using ONLY the telemetry provided. Do not rely on prior\nassumptions about which failures are common.\n\nRespond with valid JSON only:\n{\n  \"root_cause_label\": \"<exactly one of: ApplicationDeadlock, ApplicationPanic, ConfigMapMissing, ConfigValueInvalid, ConnectionRefused, CredentialRejected, DNSResolutionFailure, ImageTagNotFound, InitContainerFailure, LivenessProbeMisconfigured, MissingDirectory, NodeSelectorMismatch, OOMKilled, PersistentVolumeClaimMissing, PortBindingConflict, ReadOnlyFilesystem, RegistryAuthFailure, SecretMissing, StorageClassUnavailable, UnschedulableInsufficientCPU, Unknown>\",\n  \"root_cause_description\": \"one or two sentences\",\n  \"confidence_score\": <0.0 to 1.0>,\n  \"evidence_cited\": [\"<verbatim line copied exactly from the telemetry>\", \"...\"]\n}\n\nRules:\n- \"evidence_cited\" must contain EXACT substrings of the supplied telemetry. Copy\n  them character for character. Do not paraphrase or summarise.\n- If the telemetry does not permit a diagnosis, use \"Unknown\" and confidence 0.0.\n",
+  "user": "{\n  \"alert_name\": \"ImagePullFailure\",\n  \"incident_id\": \"PAIR-03-imagepull-A\",\n  \"namespace\": \"klrb-pair-03-imagepull-a\",\n  \"pod_logs\": \"\\n\",\n  \"describe_output\": \"Name:             target-app\\nNamespace:        klrb-pair-03-imagepull-a\\nPriority:         0\\nService Account:  default\\nNode:             klrb-worker/172.18.0.2\\nStart Time:       Sun, 02 Aug 2026 01:18:20 +0530\\nLabels:           app=target-app\\nAnnotations:      <none>\\nStatus:           Pending\\nIP:               10.244.1.64\\nIPs:\\n  IP:  10.244.1.64\\nContainers:\\n  app:\\n    Container ID:  \\n    Image:         busybox:tag-does-not-exist-20260802\\n    Image ID:      \\n    Port:          <none>\\n    Host Port:     <none>\\n    Command:\\n      sh\\n      -c\\n      sleep 3600\\n    State:          Waiting\\n      Reason:       ErrImagePull\\n    Ready:          False\\n    Restart Count:  0\\n    Environment:    <none>\\n    Mounts:\\n      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-nvkzm (ro)\\nConditions:\\n  Type                        Status\\n  PodReadyToStartContainers   True \\n  Initialized                 True \\n  Ready                       False \\n  ContainersReady             False \\n  PodScheduled                True \\nVolumes:\\n  kube-api-access-nvkzm:\\n    Type:                    Projected (a volume that contains injected data from multiple sources)\\n    TokenExpirationSeconds:  3607\\n    ConfigMapName:           kube-root-ca.crt\\n    Optional:                false\\n    DownwardAPI:             true\\nQoS Class:                   BestEffort\\nNode-Selectors:              klrb-role=workload\\nTolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s\\n                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s\\nEvents:\\n  Type     Reason     Age   From               Message\\n  ----     ------     ----  ----               -------\\n  Normal   Scheduled  5s    default-scheduler  Successfully assigned klrb-pair-03-imagepull-a/target-app to klrb-worker\\n  Normal   Pulling    4s    kubelet            spec.containers{app}: Pulling image \\\"busybox:tag-does-not-exist-20260802\\\"\\n  Warning  Failed     3s    kubelet            spec.containers{app}: Failed to pull image \\\"busybox:tag-does-not-exist-20260802\\\": rpc error: code = NotFound desc = failed to pull and unpack image \\\"docker.io/library/busybox:tag-does-not-exist-20260802\\\": failed to resolve reference \\\"docker.io/library/busybox:tag-does-not-exist-20260802\\\": docker.io/library/busybox:tag-does-not-exist-20260802: not found\\n  Warning  Failed     3s    kubelet            spec.containers{app}: Error: ErrImagePull\\n  Normal   BackOff    3s    kubelet            spec.containers{app}: Back-off pulling image \\\"busybox:tag-does-not-exist-20260802\\\"\\n  Warning  Failed     3s    kubelet            spec.containers{app}: Error: ImagePullBackOff\\n\",\n  \"events\": \"LAST SEEN   TYPE      REASON      OBJECT           MESSAGE\\n5s          Normal    Scheduled   pod/target-app   Successfully assigned klrb-pair-03-imagepull-a/target-app to klrb-worker\\n4s          Normal    Pulling     pod/target-app   Pulling image \\\"busybox:tag-does-not-exist-20260802\\\"\\n3s          Warning   Failed      pod/target-app   Failed to pull image \\\"busybox:tag-does-not-exist-20260802\\\": rpc error: code = NotFound desc = failed to pull and unpack image \\\"docker.io/library/busybox:tag-does-not-exist-20260802\\\": failed to resolve reference \\\"docker.io/library/busybox:tag-does-not-exist-20260802\\\": docker.io/library/busybox:tag-does-not-exist-20260802: not found\\n3s          Warning   Failed      pod/target-app   Error: ErrImagePull\\n3s          Normal    BackOff     pod/target-app   Back-off pulling image \\\"busybox:tag-does-not-exist-20260802\\\"\\n3s          Warning   Failed      pod/target-app   Error: ImagePullBackOff\\n\"\n}",
+  "response": {
+    "id": "chatcmpl-895b5098-abff-4867-a29b-c2ffe1470f4a",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "content": "{\n  \"root_cause_label\": \"ImageTagNotFound\",\n  \"root_cause_description\": \"The pod specifies an image tag that does not exist in the registry, causing the kubelet to fail pulling the image.\",\n  \"confidence_score\": 0.99,\n  \"evidence_cited\": [\n    \"Image:         busybox:tag-does-not-exist-20260802\",\n    \"Failed to pull image \\\"busybox:tag-does-not-exist-20260802\\\": rpc error: code = NotFound desc = failed to pull and unpack image \\\"docker.io/library/busybox:tag-does-not-exist-20260802\\\": failed to resolve reference \\\"docker.io/library/busybox:tag-does-not-exist-20260802\\\": docker.io/library/busybox:tag-does-not-exist-20260802: not found\"\n  ]\n}",
+          "role": "assistant",
+          "reasoning_content": "We need to output JSON with root_cause_label from list. The telemetry shows image tag does not exist. So root cause: ImageTagNotFound. Provide description, confidence, evidence lines.\n\nEvidence must be exact substrings from telemetry. We can copy lines like: \"Image:         busybox:tag-does-not-exist-20260802\" and the error line: \"Failed to pull image \\\"busybox:tag-does-not-exist-20260802\\\": rpc error: code = NotFound desc = failed to pull and unpack image \\\"docker.io/library/busybox:tag-does-not-exist-20260802\\\": failed to resolve reference \\\"docker.io/library/busybox:tag-does-not-exist-20260802\\\": docker.io/library/busybox:tag-does-not-exist-20260802: not found\"\n\nWe need to ensure exact copy. Provide two evidence lines.\n\nNow produce JSON.\n\n"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "created": 1785648915,
+    "model": "nvidia/nemotron-3-super-120b-a12b",
+    "service_tier": null,
+    "system_fingerprint": null,
+    "object": "chat.completion",
+    "usage": {
+      "prompt_tokens": 1471,
+      "completion_tokens": 445,
+      "total_tokens": 1916
+    },
+    "nvext": {
+      "spec_decode": {
+        "enabled": true,
+        "num_speculative_tokens": 3,
+        "method": "mtp",
+        "num_drafts": 125,
+        "num_draft_tokens": 375,
+        "num_accepted_tokens": 319,
+        "num_rejected_tokens": 56,
+        "acceptance_rate": 0.8506666666666667,
+        "acceptance_length": 3.552,
+        "accepted_tokens_per_position": [
+          120,
+          103,
+          96
+        ],
+        "draft_tokens_per_position": [
+          125,
+          125,
+          125
+        ],
+        "acceptance_rate_per_position": [
+          0.96,
+          0.824,
+          0.768
+        ]
+      },
+      "scheduler_snapshot": {
+        "num_running_reqs": 4,
+        "num_waiting_reqs": 0
+      },
+      "request_throughput": {
+        "e2e_latency_seconds": 2.6271255016326904,
+        "generation_tokens_per_second": 169.38665462439613,
+        "draft_tokens_per_second": 142.7415628857271
+      }
+    }
+  }
+}

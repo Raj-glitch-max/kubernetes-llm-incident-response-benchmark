@@ -41,3 +41,8 @@ __pycache__/
 # Security Scans
 security/reports/*.json
 security/reports/*.txt
+
+# Personal documents — never commit a CV or contact details to a public research repo
+docs/Profile.pdf
+*_CV.pdf
+*_Resume.pdf

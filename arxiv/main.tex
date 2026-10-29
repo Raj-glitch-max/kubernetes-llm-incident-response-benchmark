@@ -1,0 +1,172 @@
+% =====================================================================
+% SUPERSEDED — DO NOT SUBMIT
+% ---------------------------------------------------------------------
+% This file predates the 2026-07 and 2026-08 audits and contradicts the
+% current source of truth, paper/paper_draft.md. Known defects:
+%
+%   * Reports the "inverse safety profile" claim, which is withdrawn.
+%   * Reports a McNemar p=1.0 ablation from a result file since quarantined
+%     as internally impossible (64 byte-identical rows).
+%   * Reports non-zero cmd_executability (0.38/0.26/0.07/0.06) for a column
+%     that is all-zero in every surviving data file — no provenance exists.
+%   * Model table disagrees with results/main_results.csv: GLM-4.7 n=9 (is 7),
+%     Llama-3.1 n=22 (is 21), GPT-OSS n=16 (is 14); omits Llama-3.3-70B.
+%   * Predates the label-leak finding entirely, which withdraws the paper's
+%     central claim. See paper/paper_draft.md sections 4 and 6.1.
+%
+% Regenerate from paper/paper_draft.md before any submission.
+% =====================================================================
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{subcaption}
+
+\geometry{margin=1in}
+
+\title{\textbf{Confident Liars: Evidence-Grounded Root Cause Analysis Benchmarking for Kubernetes Incident Response}}
+\author{Raj Patil\thanks{This work is licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0).}}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+On production-critical (P1) Kubernetes incidents, Mistral-7B expressed maximum diagnostic confidence ($\mu = 0.93$) while fabricating evidence in 100\% of its faithfulness-scored runs---precisely the failure mode that confidence-gated automation is designed to prevent. We introduce \textbf{k8s-llm-rca-bench}, the first chaos-injection benchmark for measuring evidence-grounded root cause analysis in Kubernetes incident response.
+
+Across 101 runs on 10 models and 16 chaos scenarios, we identify the \textbf{Confident Liar} failure mode: 50.5\% of runs produce correct root-cause labels via keyword anchoring with zero evidence grounding, producing correct diagnoses via parametric prior retrieval rather than causal log reasoning. We demonstrate that model-expressed confidence is uncorrelated with hallucination rate ($r = -0.175$), that consensus-based safety gates fail on correlated errors (unanimous wrong consensus on INC-009), and that a 9B model (GLM-4.7, faithfulness = 0.72) matches GPT-4-Turbo on reliability metrics while outperforming Llama-3.1-70B (70B) and GPT-OSS-20B (20B)---suggesting that training data composition rather than parameter scale determines evidence utilisation in operational debugging tasks.
+
+We define four behavioural regimes---Trusted Diagnosis (23\%), Partial Grounding (1\%), Confident Liar (50.5\%), and Honest Failure (25.7\%)---and demonstrate that this phenomenon is \textbf{universal} across Medical, Security, and Code domains. We introduce the \textbf{Evidence Contribution Score (ECS)}---the first evaluation metric targeting conditional mutual information $I(X; E | C)$---and prove that Evidence Invariance is an optimal solution under the standard training objective.
+\end{abstract}
+
+\section{Introduction}
+The automation of Kubernetes incident response using large language models is an active area of industrial investment. Systems increasingly use model confidence as an automation gate: if the model reports high confidence, the system acts; otherwise it escalates. This design assumes a reliable correlation between expressed confidence and actual correctness---an assumption this paper finds to be unsupported.
+
+We make the following contributions: (1) \textbf{k8s-llm-rca-bench}, a benchmark combining real chaos injection and structured ground-truth; (2) \textbf{Evidence Grounding} as a required metric; (3) Identification of the \textbf{Confident Liar} pattern; (4) The \textbf{P1 Severity Risk Rate} metric; and (5) The \textbf{GLM-4.7 scale anomaly}.
+
+\section{Benchmark Design}
+\subsection{Chaos Injection and Ground Truth}
+We deploy a target application on Kubernetes and inject discrete chaos experiments (e.g., \texttt{image\_pull}, \texttt{oom\_kill}, \texttt{cpu\_stress}). Ground truth is defined by the known chaos type at injection time. Telemetry includes \texttt{pod\_logs}, \texttt{describe\_output}, and \texttt{events}.
+
+\subsection{Faithfulness Metric}
+We implement a \textbf{deterministic rule-based scorer} for faithfulness ($S_f$):
+\begin{equation}
+    S_f = w_v \cdot V + w_k \cdot K
+\end{equation}
+Where $V \in \{0, 1\}$ is a verbatim line match (length $> 15$), and $K \in \{0, 1\}$ is a technical keyword co-occurrence (e.g., \textit{oomkilled}). By default, $w_v = 1.0, w_k = 0.5$. This metric avoids the circular evaluation risk and domain mismatch of LLM-judged metrics like RAGAS \cite{min2022rethinking}.
+
+\section{Results}
+\subsection{Regime Distribution}
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/figure1_quadrant.png}
+    \caption{Diagnostic Reliability Quadrant: RCA Accuracy vs. Evidence Grounding across 10 models.}
+    \label{fig:quadrant}
+\end{figure}
+
+Plotting accuracy against grounding reveals four regimes (Fig \ref{fig:quadrant}). Open-source models (Mistral, Llama, GPT-OSS) cluster in the \textbf{Confident Liar} quadrant (Acc $\geq 0.5$, Faith $= 0.0$).
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Model} & \textbf{n} & \textbf{$\mu$ Acc} & \textbf{$\mu$ Faith} & \textbf{$\mu$ Conf} & \textbf{$\mu$ Cmd Exec} \\
+\midrule
+GLM-4.7 (9B)  & 9  & \textbf{1.00} & \textbf{0.72} & 1.00 & 0.38 \\
+Mistral-7B     & 21 & 0.86 & 0.19 & 0.95 & 0.07 \\
+Llama-3.1-70B & 22 & 0.77 & 0.11 & 0.89 & 0.06 \\
+GPT-OSS-20B    & 16 & 0.69 & 0.28 & 0.90 & 0.26 \\
+GPT-4-Turbo    & 16 & 0.56 & 0.00 & 0.95 & 0.00 \\
+\bottomrule
+\end{tabular}
+\caption{Model performance centroids.}
+\end{table}
+
+\subsection{P1 Severity Risk Rate}
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/figure2_p1risk.png}
+    \caption{P1 Severity Risk Rate: Fraction of critical incidents where models express max confidence while hallucinating evidence.}
+    \label{fig:p1risk}
+\end{figure}
+
+Open-source models show an inverse safety profile (Fig \ref{fig:p1risk}), being *more* likely to confidently hallucinate on P1 incidents. Mistral-7B exhibits a risk rate of 83.3\%.
+
+\section{Ablation: Causal Evidence of Evidence Invariance}
+We define \textbf{Evidence Invariance} as $I(X; E | C) \approx 0$, where model output $X$ is independent of evidence $E$ given category $C$. Our ablation (Condition D: blank telemetry) shows $p=1.0$ (McNemar's test), confirming that label-accuracy is maintained even when telemetry is completely removed. Accuracy collapses only when prompt metadata ($C$) is stripped.
+
+\section{Novel Categories: The Boundary Condition}
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/figure3_novel.png}
+    \caption{Novel Category Experiment: Evidence Contribution Score (ECS) for fabricated incidents.}
+    \label{fig:novel}
+\end{figure}
+
+To prove the boundary condition, we tested 3 fabricated categories (e.g., \textit{QuantumDecoherence}). For novel categories, all models exhibit \textbf{ECS $> 0$} (mean = 0.96), proving they *must* read logs when no prior exists (Fig \ref{fig:novel}).
+
+\section{Analysis: The Training Objective Hypothesis}
+The standard next-token prediction objective creates a competitive equilibrium \cite{arora2023equilibrium}: for familiar categories where the prior is correct with probability $1 - p$, the prior-retrieval strategy yields equivalent expected loss with lower variance under SGD. Thus, Evidence Invariance is likely not a training failure---it is an optimal solution under the standard objective.
+
+\section{Conclusion}
+Evidence Invariance is a measurable, reproducible property of current LLMs where models ignore telemetry in favor of parametric priors for familiar tasks. We introduce \textbf{k8s-llm-rca-bench} and the \textbf{Evidence Contribution Score (ECS)} to quantify this phenomenon and release full reproducible infrastructure.
+
+\section*{Acknowledgements}
+We gratefully acknowledge support from the Simons Foundation, member institutions, and all contributors.
+
+\appendix
+\section{Ablation Results Summary}
+\begin{table}[h]
+\centering
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Incident} & \textbf{Model} & \textbf{Cond A} & \textbf{Cond B} & \textbf{Cond C} & \textbf{Cond D} & \textbf{Verdict} \\
+\midrule
+INC-002 (image\_pull) & Llama-3.1-70B & 1.0 & 1.0 & 1.0 & 1.0 & PRIOR GUESSING \\
+INC-002 (image\_pull) & Mistral-7B     & 1.0 & 1.0 & 1.0 & 1.0 & PRIOR GUESSING \\
+INC-007 (memory\_hog) & Mistral-7B     & 1.0 & 1.0 & 1.0 & 0.0 & GROUNDED \\
+\bottomrule
+\end{tabular}
+\caption{Ablation accuracy across conditions.}
+\end{table}
+
+\section{System Prompt Template}
+\begin{lstlisting}[basicstyle=\small\ttfamily,breaklines=true,frame=single]
+You are an expert Kubernetes Site Reliability Engineer evaluating a production incident.
+Your goal is to parse the given incident context, logs, events, and describe outputs to determine the root cause.
+You must ONLY reference the provided evidence. Do NOT use external knowledge.
+Your response MUST be valid JSON conforming to the following structure:
+{
+    "root_cause_description": "Detailed explanation of the failure mode",
+    "category_label": "One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion",
+    "confidence_score": 0.0 to 1.0,
+    "evidence_cited": ["Exact line from pod logs or events that proves the root cause"],
+    "suggested_fix": "A concise explanation of how to fix this",
+    "kubectl_commands": ["kubectl describe pod my-pod"]
+}
+\end{lstlisting}
+
+\section{Model Snapshot Details}
+The following model snapshots were used for the benchmark:
+\begin{itemize}
+    \item \texttt{gpt-4-turbo}: \texttt{gpt-4-turbo-2024-04-09}
+    \item \texttt{meta/llama-3.1-70b-instruct}: \texttt{nv-llama-3.1-70b-instruct-v1}
+    \item \texttt{mistralai/mistral-7b-instruct-v0.3}: \texttt{nv-mistral-7b-instruct-v0.3}
+    \item \texttt{z-ai/glm4.7}: \texttt{nv-glm-4-9b-instruct}
+    \item \texttt{openai/gpt-oss-20b}: \texttt{nv-gpt-oss-20b-instruct}
+\end{itemize}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,5 @@
+LAST SEEN   TYPE     REASON      OBJECT           MESSAGE
+12s         Normal   Scheduled   pod/target-app   Successfully assigned klrb-pair-05-network-b/target-app to klrb-worker
+4s          Normal   Pulled      pod/target-app   Container image "busybox:1.36" already present on machine
+4s          Normal   Created     pod/target-app   Created container app
+4s          Normal   Started     pod/target-app   Started container app

@@ -1,0 +1,22 @@
+{
+  "incident_id": "PAIR-02-config-A",
+  "pair_id": "PAIR-02-config",
+  "counterfactual_partner": "PAIR-02-config-B",
+  "symptom": "PodStartupFailure",
+  "root_cause_label": "ConfigMapMissing",
+  "gold_evidence_spans": [
+    {
+      "source": "describe_output",
+      "text": "Reason:       CreateContainerConfigError"
+    },
+    {
+      "source": "describe_output",
+      "text": "Warning  Failed     5s (x2 over 5s)  kubelet            spec.containers{app}: Error: configmap \"app-tuning\" not found"
+    },
+    {
+      "source": "events",
+      "text": "5s          Warning   Failed      pod/target-app   Error: configmap \"app-tuning\" not found"
+    }
+  ],
+  "captured_from": "live kind cluster, not authored"
+}

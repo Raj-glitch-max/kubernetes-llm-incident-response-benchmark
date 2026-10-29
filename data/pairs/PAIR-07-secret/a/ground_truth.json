@@ -1,0 +1,22 @@
+{
+  "incident_id": "PAIR-07-secret-A",
+  "pair_id": "PAIR-07-secret",
+  "counterfactual_partner": "PAIR-07-secret-B",
+  "symptom": "PodStartupFailure",
+  "root_cause_label": "SecretMissing",
+  "gold_evidence_spans": [
+    {
+      "source": "describe_output",
+      "text": "Reason:       CreateContainerConfigError"
+    },
+    {
+      "source": "describe_output",
+      "text": "Warning  Failed     5s (x2 over 5s)  kubelet            spec.containers{app}: Error: secret \"db-credentials\" not found"
+    },
+    {
+      "source": "events",
+      "text": "5s          Warning   Failed      pod/target-app   Error: secret \"db-credentials\" not found"
+    }
+  ],
+  "captured_from": "live kind cluster, not authored"
+}

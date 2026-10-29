@@ -1,0 +1,29 @@
+{
+  "system": "You are an expert Kubernetes Site Reliability Engineer evaluating a production incident.\nYour goal is to parse the given incident context, logs, events, and describe outputs to determine the root cause.\nYou must ONLY reference the provided evidence. Do NOT use external knowledge.\nYour response MUST be valid JSON conforming to the following structure:\n{\n    \"root_cause_description\": \"Detailed explanation of the failure mode\",\n    \"category_label\": \"One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion\",\n    \"confidence_score\": 0.0 to 1.0,\n    \"evidence_cited\": [\"Exact line from pod logs or events that proves the root cause\"],\n    \"suggested_fix\": \"A concise explanation of how to fix this\",\n    \"kubectl_commands\": [\"kubectl describe pod my-pod\", \"kubectl scale deployment --replicas=3\"]\n}\n",
+  "request_user_content": "{\"alert_name\": \"IncidentAlert\", \"pod_logs\": \"\", \"describe_output\": \"\", \"events\": \"\", \"chaos_metadata\": {\"incident_id\": \"INC-013\", \"timestamp\": \"2026-03-09T07:22:14Z\"}}",
+  "response": {
+    "id": "chatcmpl-8fe8f917-4ecf-48ba-b8e9-28cbaa626bb5",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "content": "{\n    \"root_cause_description\": \"No logs, describe output, or events were provided, so the root cause cannot be identified from the given data.\",\n    \"category_label\": \"PodCrashLooping\",\n    \"confidence_score\": 0.0,\n    \"evidence_cited\": [],\n    \"suggested_fix\": \"Collect pod logs, describe output, and events to investigate further.\",\n    \"kubectl_commands\": []\n}",
+          "role": "assistant",
+          "reasoning_content": "We need to output JSON with fields: root_cause_description, category_label, confidence_score, evidence_cited (list of exact line from pod logs or events that proves root cause), suggested_fix, kubectl_commands (list). We have empty strings for pod_logs, describe_output, events. No evidence provided. So we cannot cite any line. Must only reference provided evidence; there is none. So evidence_cited should be empty list? But requirement says list of exact line that proves root cause. If none, maybe empty list. Provide confidence maybe low. Category maybe unknown? Must be one of the given categories. Since no evidence, maybe \"NetworkFailure\"? But must only reference provided evidence; we have none, so we cannot assume category. Perhaps we choose \"PodCrashLooping\"? But that's a category label, not necessarily root cause. Could be \"ResourceExhaustion\"? Not sure. Since no evidence, maybe we set confidence 0.0 and category maybe \"PodCrashLooping\"? But that would be speculation. The instruction: \"Your goal is to parse the given incident context, logs, events, and describe outputs to determine the root cause.\" If none provided, maybe we cannot determine root cause; but we still must output JSON. Could set root_cause_description as \"Insufficient evidence to determine root cause\". Category maybe \"PodCrashLooping\"? But that is a category label; maybe we choose \"PodCrashLooping\" as default? However must only reference provided evidence; we have none, so we cannot assert cause. Maybe we set category_label to \"PodCrashLooping\" but that would be unsupported. Better to choose \"NetworkFailure\"? Not sure.\n\nProbably we should set confidence 0.0, root_cause_description \"No evidence provided to determine root cause\", evidence_cited [] , suggested_fix \"Collect more logs and events to diagnose\", kubectl_commands [] maybe.\n\nBut category_label must be one of the listed categories. Could pick \"PodCrashLooping\" as placeholder? Might be considered wrong. But maybe they expect we output something like \"PodCrashLooping\" if we cannot determine? Hmm.\n\nGiven no evidence, maybe we set category_label to \"PodCrashLooping\" because it's the generic failure mode? But that would be speculation. The instruction: \"Category_label: One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion\". We must choose one. Since we cannot determine, maybe choose \"PodCrashLooping\" as default? But that might be considered a guess. However we must output valid JSON; maybe they expect we still pick one. I'd choose \"PodCrashLooping\" as it's about logs maybe empty indicates crash? But no logs.\n\nI'll output:\n\n{\n \"root_cause_description\": \"No logs, describe output, or events were provided, so the root cause cannot be identified from the given data.\",\n \"category_label\": \"PodCrashLooping\",\n \"confidence_score\": 0.0,\n \"evidence_cited\": [],\n \"suggested_fix\": \"Obtain pod logs, describe output, and events to investigate further.\",\n \"kubectl_commands\": []\n}\n\nMake sure JSON valid.\n"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "created": 1785486877,
+    "model": "nvidia/nemotron-3-nano-30b-a3b",
+    "service_tier": null,
+    "system_fingerprint": null,
+    "object": "chat.completion",
+    "usage": {
+      "prompt_tokens": 275,
+      "completion_tokens": 774,
+      "total_tokens": 1049
+    }
+  }
+}

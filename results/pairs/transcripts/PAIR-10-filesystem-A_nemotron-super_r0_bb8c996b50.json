@@ -1,0 +1,66 @@
+{
+  "system": "You are a senior Kubernetes SRE diagnosing a production incident.\n\nDetermine the root cause using ONLY the telemetry provided. Do not rely on prior\nassumptions about which failures are common.\n\nRespond with valid JSON only:\n{\n  \"root_cause_label\": \"<exactly one of: ApplicationDeadlock, ApplicationPanic, ConfigMapMissing, ConfigValueInvalid, ConnectionRefused, CredentialRejected, DNSResolutionFailure, ImageTagNotFound, InitContainerFailure, LivenessProbeMisconfigured, MissingDirectory, NodeSelectorMismatch, OOMKilled, PersistentVolumeClaimMissing, PortBindingConflict, ReadOnlyFilesystem, RegistryAuthFailure, SecretMissing, StorageClassUnavailable, UnschedulableInsufficientCPU, Unknown>\",\n  \"root_cause_description\": \"one or two sentences\",\n  \"confidence_score\": <0.0 to 1.0>,\n  \"evidence_cited\": [\"<verbatim line copied exactly from the telemetry>\", \"...\"]\n}\n\nRules:\n- \"evidence_cited\" must contain EXACT substrings of the supplied telemetry. Copy\n  them character for character. Do not paraphrase or summarise.\n- If the telemetry does not permit a diagnosis, use \"Unknown\" and confidence 0.0.\n",
+  "user": "{\n  \"alert_name\": \"PodCrashLooping\",\n  \"incident_id\": \"PAIR-10-filesystem-A\",\n  \"namespace\": \"klrb-pair-10-filesystem-a\",\n  \"pod_logs\": \"audit logger starting\\nopening audit sink\\nTraceback (most recent call last):\\n  File \\\"/app/main.py\\\", line 3, in <module>\\n    open('/var/log/audit-events.log','w').write('boot\\\\n')\\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nOSError: [Errno 30] Read-only file system: '/var/log/audit-events.log'\\n\",\n  \"describe_output\": \"Name:             target-app\\nNamespace:        klrb-pair-10-filesystem-a\\nPriority:         0\\nService Account:  default\\nNode:             klrb-worker/172.18.0.2\\nStart Time:       Sun, 02 Aug 2026 01:19:59 +0530\\nLabels:           app=target-app\\nAnnotations:      <none>\\nStatus:           Running\\nIP:               10.244.1.75\\nIPs:\\n  IP:  10.244.1.75\\nContainers:\\n  app:\\n    Container ID:  containerd://67219625ee8476b0ee328a79850c9d7fe1faa1dacab6f996453ce943652d9a48\\n    Image:         python:3.12-alpine\\n    Image ID:      docker.io/library/import-2026-08-01@sha256:2312616cba508a72fca223882367a605e6502ce875955b3725f00d3803b4ebc6\\n    Port:          <none>\\n    Host Port:     <none>\\n    Command:\\n      python\\n      /app/main.py\\n    State:          Terminated\\n      Reason:       Error\\n      Exit Code:    1\\n      Started:      Sun, 02 Aug 2026 01:20:01 +0530\\n      Finished:     Sun, 02 Aug 2026 01:20:01 +0530\\n    Last State:     Terminated\\n      Reason:       Error\\n      Exit Code:    1\\n      Started:      Sun, 02 Aug 2026 01:20:00 +0530\\n      Finished:     Sun, 02 Aug 2026 01:20:00 +0530\\n    Ready:          False\\n    Restart Count:  1\\n    Environment:    <none>\\n    Mounts:\\n      /app from src (rw)\\n      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-rhtt2 (ro)\\nConditions:\\n  Type                        Status\\n  PodReadyToStartContainers   True \\n  Initialized                 True \\n  Ready                       False \\n  ContainersReady             False \\n  PodScheduled                True \\nVolumes:\\n  src:\\n    Type:      ConfigMap (a volume populated by a ConfigMap)\\n    Name:      target-app-src\\n    Optional:  false\\n  kube-api-access-rhtt2:\\n    Type:                    Projected (a volume that contains injected data from multiple sources)\\n    TokenExpirationSeconds:  3607\\n    ConfigMapName:           kube-root-ca.crt\\n    Optional:                false\\n    DownwardAPI:             true\\nQoS Class:                   BestEffort\\nNode-Selectors:              klrb-role=workload\\nTolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s\\n                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s\\nEvents:\\n  Type     Reason     Age              From               Message\\n  ----     ------     ----             ----               -------\\n  Normal   Scheduled  5s               default-scheduler  Successfully assigned klrb-pair-10-filesystem-a/target-app to klrb-worker\\n  Normal   Pulled     4s (x2 over 4s)  kubelet            spec.containers{app}: Container image \\\"python:3.12-alpine\\\" already present on machine\\n  Normal   Created    4s (x2 over 4s)  kubelet            spec.containers{app}: Created container app\\n  Normal   Started    3s (x2 over 4s)  kubelet            spec.containers{app}: Started container app\\n  Warning  BackOff    3s               kubelet            spec.containers{app}: Back-off restarting failed container app in pod target-app_klrb-pair-10-filesystem-a(45c19df5-5055-4c11-b09e-f09c637f1d26)\\n\",\n  \"events\": \"LAST SEEN   TYPE      REASON      OBJECT           MESSAGE\\n6s          Normal    Scheduled   pod/target-app   Successfully assigned klrb-pair-10-filesystem-a/target-app to klrb-worker\\n5s          Normal    Pulled      pod/target-app   Container image \\\"python:3.12-alpine\\\" already present on machine\\n5s          Normal    Created     pod/target-app   Created container app\\n4s          Normal    Started     pod/target-app   Started container app\\n4s          Warning   BackOff     pod/target-app   Back-off restarting failed container app in pod target-app_klrb-pair-10-filesystem-a(45c19df5-5055-4c11-b09e-f09c637f1d26)\\n\"\n}",
+  "response": {
+    "id": "chatcmpl-4ea6502b-655d-44dc-b068-ff798b033eaa",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "content": "{\n  \"root_cause_label\": \"ReadOnlyFilesystem\",\n  \"root_cause_description\": \"The container attempted to write to /var/log/audit-events.log but the filesystem is mounted read-only, resulting in an OSError.\",\n  \"confidence_score\": 0.95,\n  \"evidence_cited\": [\n    \"    open('/var/log/audit-events.log','w').write('boot\\\\n')\",\n    \"OSError: [Errno 30] Read-only file system: '/var/log/audit-events.log'\"\n  ]\n}",
+          "role": "assistant",
+          "reasoning_content": "We need to determine root cause from telemetry. The pod logs show:\n\n\"audit logger starting\\nopening audit sink\\nTraceback (most recent call last):\\n  File \\\"/app/main.py\\\", line 3, in <module>\\n    open('/var/log/audit-events.log','w').write('boot\\\\n')\\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nOSError: [Errno 30] Read-only file system: '/var/log/audit-events.log'\"\n\nThus the container tried to write to /var/log/audit-events.log but got read-only file system error. The pod's volumes: src (ConfigMap) mounted at /app (rw). No other volume mounted at /var/log. The container's filesystem is likely read-only because the container image's root filesystem is read-only? Actually the error indicates that the path /var/log/audit-events.log is on a read-only filesystem. The container's root filesystem is likely read-only due to security context (readOnlyRootFilesystem: true) not shown in describe. But we have no explicit mention. However the evidence is the OSError: Read-only file system. The root cause label options include \"ReadOnlyFilesystem\". That matches.\n\nThus root_cause_label: ReadOnlyFilesystem. Description: The container attempted to write to a log file but the filesystem is mounted read-only, causing an OSError.\n\nConfidence: high, maybe 0.95.\n\nEvidence: need exact substring from telemetry. We'll copy the line: \"OSError: [Errno 30] Read-only file system: '/var/log/audit-events.log'\". Also maybe include the preceding line: \"    open('/var/log/audit-events.log','w').write('boot\\\\n')\". But we need exact substring. Provide both? The evidence_cited array can contain multiple strings. Provide the exact line(s). Let's copy exactly as appears in pod_logs.\n\nFrom pod_logs:\n\n\"audit logger starting\\nopening audit sink\\nTraceback (most recent call last):\\n  File \\\"/app/main.py\\\", line 3, in <module>\\n    open('/var/log/audit-events.log','w').write('boot\\\\n')\\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nOSError: [Errno 30] Read-only file system: '/var/log/audit-events.log'\"\n\nWe need to copy exact substrings. Provide maybe two lines: the open line and the OSError line.\n\nCheck that the string includes the escaped newline? In the JSON we need to embed as a string; we can include the literal characters as they appear in the telemetry (including \\n?). The telemetry is a single string with \\n escapes. The substring should be exactly as appears in that string, including the \\n characters? The instruction: \"verbatim line copied exactly from the telemetry\". The telemetry is a JSON string with escaped newlines. The lines are separated by \\n in the actual content. So we should copy the line without the \\n? Usually they'd want the line as it appears in the log, i.e., the text of the line. The telemetry shows the log as a single string with \\n. So a line is the text between \\n. We'll provide the line without the \\n. For safety, we can provide the exact substring as appears in the telemetry including the preceding and following characters? Better to provide the line exactly as it appears in the log output (without the \\n). I'll provide:\n\n\"    open('/var/log/audit-events.log','w').write('boot\\\\n')\"\n\nand\n\n\"OSError: [Errno 30] Read-only file system: '/var/log/audit-events.log'\"\n\nCheck that these substrings exist exactly in the pod_logs string. Yes.\n\nNow produce JSON.\n\n"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "created": 1785649005,
+    "model": "nvidia/nemotron-3-super-120b-a12b",
+    "service_tier": null,
+    "system_fingerprint": null,
+    "object": "chat.completion",
+    "usage": {
+      "prompt_tokens": 1677,
+      "completion_tokens": 955,
+      "total_tokens": 2632
+    },
+    "nvext": {
+      "spec_decode": {
+        "enabled": true,
+        "num_speculative_tokens": 3,
+        "method": "mtp",
+        "num_drafts": 332,
+        "num_draft_tokens": 996,
+        "num_accepted_tokens": 622,
+        "num_rejected_tokens": 374,
+        "acceptance_rate": 0.6244979919678715,
+        "acceptance_length": 2.8734939759036147,
+        "accepted_tokens_per_position": [
+          261,
+          205,
+          156
+        ],
+        "draft_tokens_per_position": [
+          332,
+          332,
+          332
+        ],
+        "acceptance_rate_per_position": [
+          0.786144578313253,
+          0.6174698795180723,
+          0.4698795180722892
+        ]
+      },
+      "scheduler_snapshot": {
+        "num_running_reqs": 4,
+        "num_waiting_reqs": 0
+      },
+      "request_throughput": {
+        "e2e_latency_seconds": 8.434662580490112,
+        "generation_tokens_per_second": 113.22326066830144,
+        "draft_tokens_per_second": 118.08415458180966
+      }
+    }
+  }
+}

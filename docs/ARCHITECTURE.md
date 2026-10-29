@@ -15,7 +15,7 @@ The engine (`eval/run_benchmark.py`) orchestrates the diagnostic lifecycle. Unli
 | **D (Minimal)** | Metadata only | The "Prior Guessing" control |
 
 ## 3. Faithfulness Scoring Algorithm
-To prevent circular reasoning (where an LLM judges an LLM), we utilize a **Deterministic Deterministic Scorer** (`eval/faithfulness.py`):
+To prevent circular reasoning (where an LLM judges an LLM), we utilize a **deterministic rule-based scorer** (`rule_based_faithfulness` in `eval/run_benchmark.py`):
 
 $$S_f = w_v \cdot V + w_k \cdot K$$
 
@@ -24,16 +24,17 @@ Where:
 - $K \in \{0, 1\}$ is a technical keyword co-occurrence match.
 - Weights are set to $w_v = 1.0, w_k = 0.5$ by default.
 
-## 4. $\Delta$-Decoding: The Causal Fix
-The repository includes a novel inference-time wrapper (`eval/delta_decoding.py`) that restores model faithfulness without fine-tuning. It works by subtracting the logit distribution of the "Metadata Only" prompt from the "Full Telemetry" prompt:
+## 4. $\Delta$-Decoding: Prototype Inference-Time Fix
+The repository includes an experimental inference-time wrapper (`eval/delta_decoding.py`) that attempts to recover evidence-grounded decoding without fine-tuning, by subtracting the logit distribution of the "Metadata Only" prompt from the "Full Telemetry" prompt:
 
 $$z_{\Delta} = \text{Softmax}(Logits(Metadata+Logs) - Logits(Metadata))$$
 
-This forces the model to decode tokens that are uniquely supported by the logs, bypassing the **Evidence Invariance** trap.
+The intent is to decode tokens uniquely supported by the logs. **Status: prototype** — it shifted predictions toward log-derived tokens on custom replication cases but showed stasis on standard incidents (the metadata prior survives subtraction). No quantitative effectiveness claims are made; see paper §5.7.
 
 ## 5. Directory Structure Principles
 Standardized pathing is enforced across the codebase to ensure reproducibility:
-- `data/incidents/`: Canonical test cases (INC-001 to INC-016).
+- `data/incidents/`: Canonical test cases (INC-001 to INC-014; INC-000/INC-015 under `data/novel_categories/`).
+- `quarantine/`: Result files withdrawn during the 2026-07 integrity audit (see its README) — never cite these.
 - `infra/`: Reproducible chaos injection scripts (Kind/EKS compatible).
 - `results/`: Standardized CSV exports for paper-ready statistics.
 - `figures/`: Automated visualization output (matplotlib/seaborn).

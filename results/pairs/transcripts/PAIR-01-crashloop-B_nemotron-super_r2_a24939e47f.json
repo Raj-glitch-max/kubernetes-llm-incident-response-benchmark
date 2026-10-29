@@ -1,0 +1,66 @@
+{
+  "system": "You are a senior Kubernetes SRE diagnosing a production incident.\n\nDetermine the root cause using ONLY the telemetry provided. Do not rely on prior\nassumptions about which failures are common.\n\nRespond with valid JSON only:\n{\n  \"root_cause_label\": \"<exactly one of: ApplicationDeadlock, ApplicationPanic, ConfigMapMissing, ConfigValueInvalid, ConnectionRefused, CredentialRejected, DNSResolutionFailure, ImageTagNotFound, InitContainerFailure, LivenessProbeMisconfigured, MissingDirectory, NodeSelectorMismatch, OOMKilled, PersistentVolumeClaimMissing, PortBindingConflict, ReadOnlyFilesystem, RegistryAuthFailure, SecretMissing, StorageClassUnavailable, UnschedulableInsufficientCPU, Unknown>\",\n  \"root_cause_description\": \"one or two sentences\",\n  \"confidence_score\": <0.0 to 1.0>,\n  \"evidence_cited\": [\"<verbatim line copied exactly from the telemetry>\", \"...\"]\n}\n\nRules:\n- \"evidence_cited\" must contain EXACT substrings of the supplied telemetry. Copy\n  them character for character. Do not paraphrase or summarise.\n- If the telemetry does not permit a diagnosis, use \"Unknown\" and confidence 0.0.\n",
+  "user": "{\n  \"alert_name\": \"PodCrashLooping\",\n  \"incident_id\": \"PAIR-01-crashloop-B\",\n  \"namespace\": \"klrb-pair-01-crashloop-b\",\n  \"pod_logs\": \"report-builder starting\\nloading pricing table\\ncomputing unit cost\\nTraceback (most recent call last):\\n  File \\\"/app/main.py\\\", line 7, in <module>\\n    print(100 / rate)\\n          ~~~~^~~~~~\\nZeroDivisionError: division by zero\\n\",\n  \"describe_output\": \"Name:             target-app\\nNamespace:        klrb-pair-01-crashloop-b\\nPriority:         0\\nService Account:  default\\nNode:             klrb-worker/172.18.0.2\\nStart Time:       Sun, 02 Aug 2026 01:18:01 +0530\\nLabels:           app=target-app\\nAnnotations:      <none>\\nStatus:           Running\\nIP:               10.244.1.61\\nIPs:\\n  IP:  10.244.1.61\\nContainers:\\n  app:\\n    Container ID:  containerd://4feec02e672f7e87559bb5329ee32acfea1d12735c21556363b4cb715a0d9c52\\n    Image:         python:3.12-alpine\\n    Image ID:      docker.io/library/import-2026-08-01@sha256:2312616cba508a72fca223882367a605e6502ce875955b3725f00d3803b4ebc6\\n    Port:          <none>\\n    Host Port:     <none>\\n    Command:\\n      python\\n      /app/main.py\\n    State:          Terminated\\n      Reason:       Error\\n      Exit Code:    1\\n      Started:      Sun, 02 Aug 2026 01:18:02 +0530\\n      Finished:     Sun, 02 Aug 2026 01:18:03 +0530\\n    Last State:     Terminated\\n      Reason:       Error\\n      Exit Code:    1\\n      Started:      Sun, 02 Aug 2026 01:18:02 +0530\\n      Finished:     Sun, 02 Aug 2026 01:18:02 +0530\\n    Ready:          False\\n    Restart Count:  1\\n    Limits:\\n      cpu:     200m\\n      memory:  48Mi\\n    Requests:\\n      cpu:        100m\\n      memory:     48Mi\\n    Environment:  <none>\\n    Mounts:\\n      /app from src (rw)\\n      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-kpsq7 (ro)\\nConditions:\\n  Type                        Status\\n  PodReadyToStartContainers   True \\n  Initialized                 True \\n  Ready                       False \\n  ContainersReady             False \\n  PodScheduled                True \\nVolumes:\\n  src:\\n    Type:      ConfigMap (a volume populated by a ConfigMap)\\n    Name:      target-app-src\\n    Optional:  false\\n  kube-api-access-kpsq7:\\n    Type:                    Projected (a volume that contains injected data from multiple sources)\\n    TokenExpirationSeconds:  3607\\n    ConfigMapName:           kube-root-ca.crt\\n    Optional:                false\\n    DownwardAPI:             true\\nQoS Class:                   Burstable\\nNode-Selectors:              klrb-role=workload\\nTolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s\\n                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s\\nEvents:\\n  Type     Reason     Age              From               Message\\n  ----     ------     ----             ----               -------\\n  Normal   Scheduled  5s               default-scheduler  Successfully assigned klrb-pair-01-crashloop-b/target-app to klrb-worker\\n  Normal   Pulled     4s (x2 over 4s)  kubelet            spec.containers{app}: Container image \\\"python:3.12-alpine\\\" already present on machine\\n  Normal   Created    4s (x2 over 4s)  kubelet            spec.containers{app}: Created container app\\n  Normal   Started    4s (x2 over 4s)  kubelet            spec.containers{app}: Started container app\\n  Warning  BackOff    3s               kubelet            spec.containers{app}: Back-off restarting failed container app in pod target-app_klrb-pair-01-crashloop-b(bc1ac75d-dab2-43a3-bbe9-e1c897b1ccb5)\\n\",\n  \"events\": \"LAST SEEN   TYPE      REASON      OBJECT           MESSAGE\\n5s          Normal    Scheduled   pod/target-app   Successfully assigned klrb-pair-01-crashloop-b/target-app to klrb-worker\\n4s          Normal    Pulled      pod/target-app   Container image \\\"python:3.12-alpine\\\" already present on machine\\n4s          Normal    Created     pod/target-app   Created container app\\n4s          Normal    Started     pod/target-app   Started container app\\n3s          Warning   BackOff     pod/target-app   Back-off restarting failed container app in pod target-app_klrb-pair-01-crashloop-b(bc1ac75d-dab2-43a3-bbe9-e1c897b1ccb5)\\n\"\n}",
+  "response": {
+    "id": "chatcmpl-86932da9-212d-4016-8747-298749b149ff",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "content": "{\n  \"root_cause_label\": \"ApplicationPanic\",\n  \"root_cause_description\": \"The application raised an unhandled ZeroDivisionError when attempting to divide by a zero rate, causing the container to exit with error code 1 and triggering a CrashLoopBackOff.\",\n  \"confidence_score\": 0.98,\n  \"evidence_cited\": [\n    \"ZeroDivisionError: division by zero\",\n    \"Reason:       Error\"\n  ]\n}",
+          "role": "assistant",
+          "reasoning_content": "We need to determine root cause from telemetry. The pod logs show a ZeroDivisionError: division by zero in line print(100 / rate). So the application panics due to division by zero. That's an ApplicationPanic? The list includes ApplicationDeadlock, ApplicationPanic, ConfigMapMissing, ConfigValueInvalid, ConnectionRefused, CredentialRejected, DNSResolutionFailure, ImageTagNotFound, InitContainerFailure, LivenessProbeMisconfigured, MissingDirectory, NodeSelectorMismatch, OOMKilled, PersistentVolumeClaimMissing, PortBindingConflict, ReadOnlyFilesystem, RegistryAuthFailure, SecretMissing, StorageClassUnavailable, UnschedulableInsufficientCPU, Unknown.\n\nApplicationPanic seems appropriate: the app crashed due to unhandled exception. Provide description: The application encountered a ZeroDivisionError when trying to compute unit cost, causing the container to exit with error code 1, leading to CrashLoopBackOff.\n\nEvidence: need exact substrings from telemetry. The pod_logs includes \"ZeroDivisionError: division by zero\". Also maybe the traceback lines. We'll cite that line.\n\nAlso maybe the describe_output shows State: Terminated Reason: Error Exit Code: 1. That's also evidence.\n\nWe need to output JSON with root_cause_label: \"ApplicationPanic\". root_cause_description: one or two sentences. confidence_score: high, maybe 0.95. evidence_cited: list of exact substrings.\n\nWe must copy exactly from telemetry. Let's extract:\n\nFrom pod_logs: \"ZeroDivisionError: division by zero\"\n\nAlso maybe: \"Traceback (most recent call last):\\n  File \\\"/app/main.py\\\", line 7, in <module>\\n    print(100 / rate)\\n          ~~~~^~~~~~\\nZeroDivisionError: division by zero\"\n\nWe can cite the line \"ZeroDivisionError: division by zero\". That's enough.\n\nAlso from describe_output: \"State:          Terminated\\n      Reason:       Error\\n      Exit Code:    1\". We can cite \"Reason:       Error\" and \"Exit Code:    1\". But need exact substring.\n\nLet's pick two evidences: \"ZeroDivisionError: division by zero\" and \"Reason:       Error\". Ensure they appear exactly.\n\nCheck the telemetry: In pod_logs: after the traceback, there is \"ZeroDivisionError: division by zero\". Yes.\n\nIn describe_output: under Container app: State: Terminated Reason: Error Exit Code: 1. The line \"Reason:       Error\" appears exactly? Let's see: In the provided describe_output:\n\n```\n    State:          Terminated\n      Reason:       Error\n      Exit Code:    1\n```\n\nYes there is a line with \"Reason:       Error\". So we can cite that.\n\nNow produce JSON.\n\nConfidence: high, maybe 0.98.\n\nNow output.\n\n"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "created": 1785648898,
+    "model": "nvidia/nemotron-3-super-120b-a12b",
+    "service_tier": null,
+    "system_fingerprint": null,
+    "object": "chat.completion",
+    "usage": {
+      "prompt_tokens": 1687,
+      "completion_tokens": 721,
+      "total_tokens": 2408
+    },
+    "nvext": {
+      "spec_decode": {
+        "enabled": true,
+        "num_speculative_tokens": 3,
+        "method": "mtp",
+        "num_drafts": 229,
+        "num_draft_tokens": 687,
+        "num_accepted_tokens": 493,
+        "num_rejected_tokens": 194,
+        "acceptance_rate": 0.7176128093158661,
+        "acceptance_length": 3.1528384279475983,
+        "accepted_tokens_per_position": [
+          200,
+          163,
+          130
+        ],
+        "draft_tokens_per_position": [
+          229,
+          229,
+          229
+        ],
+        "acceptance_rate_per_position": [
+          0.8733624454148472,
+          0.7117903930131004,
+          0.5676855895196506
+        ]
+      },
+      "scheduler_snapshot": {
+        "num_running_reqs": 4,
+        "num_waiting_reqs": 0
+      },
+      "request_throughput": {
+        "e2e_latency_seconds": 11.40536904335022,
+        "generation_tokens_per_second": 63.215841351523075,
+        "draft_tokens_per_second": 60.23478919347622
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+LAST SEEN   TYPE      REASON      OBJECT           MESSAGE
+5s          Normal    Scheduled   pod/target-app   Successfully assigned klrb-pair-07-secret-b/target-app to klrb-worker
+4s          Normal    Pulled      pod/target-app   Container image "python:3.12-alpine" already present on machine
+4s          Normal    Created     pod/target-app   Created container app
+3s          Normal    Started     pod/target-app   Started container app
+2s          Warning   BackOff     pod/target-app   Back-off restarting failed container app in pod target-app_klrb-pair-07-secret-b(300274e5-3b40-4dc0-bc55-d9f7cca3a0e0)

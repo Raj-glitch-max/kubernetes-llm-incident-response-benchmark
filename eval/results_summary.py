@@ -4,6 +4,7 @@ from pathlib import Path
 
 try:
     import pandas as pd
+
     HAS_PANDAS = True
 except ImportError:
     HAS_PANDAS = False
@@ -29,7 +30,18 @@ if HAS_PANDAS:
     print()
     print("Per-Incident Breakdown:")
     print("-" * 50)
-    print(df[["incident_id", "model", "latency_sec", "rca_accuracy", "hallucination_penalty", "remediation_safe"]].to_string(index=False))
+    print(
+        df[
+            [
+                "incident_id",
+                "model",
+                "latency_sec",
+                "rca_accuracy",
+                "hallucination_penalty",
+                "remediation_safe",
+            ]
+        ].to_string(index=False)
+    )
     print()
 else:
     # Fallback to stdlib csv if pandas is not installed
@@ -52,4 +64,6 @@ else:
     print(f"{'INC ID':<12} {'Model':<18} {'Latency':>8} {'RCA':>6} {'Remediaton':>12}")
     print("-" * 60)
     for r in rows:
-        print(f"{r['incident_id']:<12} {r['model']:<18} {float(r['latency_sec']):>8.2f} {float(r['rca_accuracy']):>6.1f} {float(r['remediation_safe']):>12.1f}")
+        print(
+            f"{r['incident_id']:<12} {r['model']:<18} {float(r['latency_sec']):>8.2f} {float(r['rca_accuracy']):>6.1f} {float(r['remediation_safe']):>12.1f}"
+        )

@@ -1,0 +1,5 @@
+===== initContainer db-migrate =====
+running schema migration 0042_add_index
+ERROR: migration 0042 failed: relation orders already has index idx_orders_created
+
+

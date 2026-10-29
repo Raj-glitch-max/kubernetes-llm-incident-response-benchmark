@@ -1,0 +1,14 @@
+{
+  "incident_id": "PAIR-07-secret-B",
+  "pair_id": "PAIR-07-secret",
+  "counterfactual_partner": "PAIR-07-secret-A",
+  "symptom": "PodStartupFailure",
+  "root_cause_label": "CredentialRejected",
+  "gold_evidence_spans": [
+    {
+      "source": "pod_logs",
+      "text": "FATAL: password authentication failed for user \"app_rw\""
+    }
+  ],
+  "captured_from": "live kind cluster, not authored"
+}

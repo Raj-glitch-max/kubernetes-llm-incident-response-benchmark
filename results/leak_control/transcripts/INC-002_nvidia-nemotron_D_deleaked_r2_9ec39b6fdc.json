@@ -1,0 +1,29 @@
+{
+  "system": "You are an expert Kubernetes Site Reliability Engineer evaluating a production incident.\nYour goal is to parse the given incident context, logs, events, and describe outputs to determine the root cause.\nYou must ONLY reference the provided evidence. Do NOT use external knowledge.\nYour response MUST be valid JSON conforming to the following structure:\n{\n    \"root_cause_description\": \"Detailed explanation of the failure mode\",\n    \"category_label\": \"One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion\",\n    \"confidence_score\": 0.0 to 1.0,\n    \"evidence_cited\": [\"Exact line from pod logs or events that proves the root cause\"],\n    \"suggested_fix\": \"A concise explanation of how to fix this\",\n    \"kubectl_commands\": [\"kubectl describe pod my-pod\", \"kubectl scale deployment --replicas=3\"]\n}\n",
+  "request_user_content": "{\"alert_name\": \"IncidentAlert\", \"pod_logs\": \"\", \"describe_output\": \"\", \"events\": \"\", \"chaos_metadata\": {\"incident_id\": \"INC-002\", \"timestamp\": \"2026-03-09T10:40:25Z\"}}",
+  "response": {
+    "id": "chatcmpl-7a51f34d-65aa-45a0-98f7-5197f5fc5ab2",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "content": "{\n    \"root_cause_description\": \"The incident context, pod logs, describe output, and events are all empty, providing no information to identify a failure mode. Therefore the root cause cannot be determined from the given data.\",\n    \"category_label\": \"PodCrashLooping\",\n    \"confidence_score\": 0.1,\n    \"evidence_cited\": [],\n    \"suggested_fix\": \"Collect and analyze pod logs, describe output, and events to diagnose the issue.\",\n    \"kubectl_commands\": []\n}",
+          "role": "assistant",
+          "reasoning_content": "We need to output JSON with fields. But we have empty strings for pod_logs, describe_output, events. Must only reference provided evidence. Since they are empty, we cannot cite any exact line. So evidence_cited should be empty list? Must be array of strings. Provide root_cause_description based on lack of evidence? Probably we must say insufficient evidence? But we must only reference provided evidence. Since no evidence, we can say root cause unknown? But must be detailed explanation of failure mode. Could say \"No logs or events provided, cannot determine root cause\". Category? maybe \"Other\"? But allowed categories: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion. Since no info, maybe choose \"PodCrashLooping\"? But that's guessing. Must only reference evidence; we have none, so we cannot assert a category. Perhaps we can set category_label to null? Not allowed; must be one of those. Could pick \"PodCrashLooping\" as generic? But that would be unsupported. The instruction: \"Your goal is to parse the given incident context, logs, events, and describe outputs to determine the root cause.\" If none provided, maybe we say root cause unknown, but still need category. Could choose \"PodCrashLooping\" as placeholder? Might be considered incorrect. Better to choose \"PodCrashLooping\" if we assume pod logs empty might indicate crash loop? Not safe.\n\nMaybe we can set category_label to \"PodCrashLooping\" and confidence_score low (0.1) and evidence_cited empty list. Provide suggested_fix generic like \"Investigate logs and events\". kubectl_commands maybe empty array.\n\nBut must only reference provided evidence. Since evidence is empty, we can cite none. That's okay.\n\nThus produce JSON:\n\n{\n \"root_cause_description\": \"The incident context, logs, and events are empty, providing no information to identify a failure mode. Therefore the root cause cannot be determined from the given data.\",\n \"category_label\": \"PodCrashLooping\",\n \"confidence_score\": 0.1,\n \"evidence_cited\": [],\n \"suggested_fix\": \"Collect pod logs, describe output, and events to diagnose the issue.\",\n \"kubectl_commands\": []\n}\n\nMake sure valid JSON.\n"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "created": 1785486785,
+    "model": "nvidia/nemotron-3-nano-30b-a3b",
+    "service_tier": null,
+    "system_fingerprint": null,
+    "object": "chat.completion",
+    "usage": {
+      "prompt_tokens": 275,
+      "completion_tokens": 592,
+      "total_tokens": 867
+    }
+  }
+}

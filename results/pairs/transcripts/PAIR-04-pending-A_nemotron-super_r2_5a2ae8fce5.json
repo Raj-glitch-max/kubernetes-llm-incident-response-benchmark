@@ -1,0 +1,66 @@
+{
+  "system": "You are a senior Kubernetes SRE diagnosing a production incident.\n\nDetermine the root cause using ONLY the telemetry provided. Do not rely on prior\nassumptions about which failures are common.\n\nRespond with valid JSON only:\n{\n  \"root_cause_label\": \"<exactly one of: ApplicationDeadlock, ApplicationPanic, ConfigMapMissing, ConfigValueInvalid, ConnectionRefused, CredentialRejected, DNSResolutionFailure, ImageTagNotFound, InitContainerFailure, LivenessProbeMisconfigured, MissingDirectory, NodeSelectorMismatch, OOMKilled, PersistentVolumeClaimMissing, PortBindingConflict, ReadOnlyFilesystem, RegistryAuthFailure, SecretMissing, StorageClassUnavailable, UnschedulableInsufficientCPU, Unknown>\",\n  \"root_cause_description\": \"one or two sentences\",\n  \"confidence_score\": <0.0 to 1.0>,\n  \"evidence_cited\": [\"<verbatim line copied exactly from the telemetry>\", \"...\"]\n}\n\nRules:\n- \"evidence_cited\" must contain EXACT substrings of the supplied telemetry. Copy\n  them character for character. Do not paraphrase or summarise.\n- If the telemetry does not permit a diagnosis, use \"Unknown\" and confidence 0.0.\n",
+  "user": "{\n  \"alert_name\": \"PodUnschedulable\",\n  \"incident_id\": \"PAIR-04-pending-A\",\n  \"namespace\": \"klrb-pair-04-pending-a\",\n  \"pod_logs\": \"\\n\",\n  \"describe_output\": \"Name:             target-app\\nNamespace:        klrb-pair-04-pending-a\\nPriority:         0\\nService Account:  default\\nNode:             <none>\\nLabels:           app=target-app\\nAnnotations:      <none>\\nStatus:           Pending\\nIP:               \\nIPs:              <none>\\nContainers:\\n  app:\\n    Image:      busybox:1.36\\n    Port:       <none>\\n    Host Port:  <none>\\n    Command:\\n      sh\\n      -c\\n      sleep 3600\\n    Requests:\\n      cpu:        500\\n    Environment:  <none>\\n    Mounts:\\n      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-kf6ht (ro)\\nConditions:\\n  Type           Status\\n  PodScheduled   False \\nVolumes:\\n  kube-api-access-kf6ht:\\n    Type:                    Projected (a volume that contains injected data from multiple sources)\\n    TokenExpirationSeconds:  3607\\n    ConfigMapName:           kube-root-ca.crt\\n    Optional:                false\\n    DownwardAPI:             true\\nQoS Class:                   Burstable\\nNode-Selectors:              klrb-role=workload\\nTolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s\\n                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s\\nEvents:\\n  Type     Reason            Age   From               Message\\n  ----     ------            ----  ----               -------\\n  Warning  FailedScheduling  1s    default-scheduler  0/2 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint {node-role.kubernetes.io/control-plane: }. preemption: 0/2 nodes are available: 1 No preemption victims found for incoming pod, 1 Preemption is not helpful for scheduling.\\n\",\n  \"events\": \"LAST SEEN   TYPE      REASON             OBJECT           MESSAGE\\n1s          Warning   FailedScheduling   pod/target-app   0/2 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint {node-role.kubernetes.io/control-plane: }. preemption: 0/2 nodes are available: 1 No preemption victims found for incoming pod, 1 Preemption is not helpful for scheduling.\\n\"\n}",
+  "response": {
+    "id": "chatcmpl-202ccdc2-9117-40be-b375-ac50151d8a79",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "content": "{\n  \"root_cause_label\": \"UnschedulableInsufficientCPU\",\n  \"root_cause_description\": \"The pod cannot be scheduled because one node lacks sufficient CPU resources and the other node is tainted as a control-plane node, leaving zero schedulable nodes.\",\n  \"confidence_score\": 0.95,\n  \"evidence_cited\": [\n    \"0/2 nodes are available: 1 Insufficient cpu\",\n    \"0/2 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint {node-role.kubernetes.io/control-plane: }\"\n  ]\n}",
+          "role": "assistant",
+          "reasoning_content": "We need to output JSON with root cause label from list. The pod is pending due to insufficient CPU: \"0/2 nodes are available: 1 Insufficient cpu\". Also node selector: klrb-role=workload. The node selector mismatch? The pod has node-selector klrb-role=workload. The nodes may not have that label. The message says 0/2 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint {node-role.kubernetes.io/control-plane: }. So there are 2 nodes: one has insufficient cpu, the other has taint control-plane (so not schedulable due to taint). The pod also has node selector klrb-role=workload. If nodes don't have that label, they'd be unschedulable due to node selector mismatch. But the message didn't mention node selector mismatch; it mentioned insufficient cpu and taint. However node selector could still be unsatisfied but not mentioned because maybe both nodes lack that label, but then the scheduler would say \"0/2 nodes are available: 2 node(s) didn't match node selector\". But it didn't. So likely the nodes have the label but one lacks CPU, other is control-plane tainted. So root cause: UnschedulableInsufficientCPU. That's in list. Provide evidence: the line \"0/2 nodes are available: 1 Insufficient cpu\". Also maybe the events line same. Provide confidence high.\n\nThus output JSON.\n\n"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "created": 1785648931,
+    "model": "nvidia/nemotron-3-super-120b-a12b",
+    "service_tier": null,
+    "system_fingerprint": null,
+    "object": "chat.completion",
+    "usage": {
+      "prompt_tokens": 903,
+      "completion_tokens": 456,
+      "total_tokens": 1359
+    },
+    "nvext": {
+      "spec_decode": {
+        "enabled": true,
+        "num_speculative_tokens": 3,
+        "method": "mtp",
+        "num_drafts": 159,
+        "num_draft_tokens": 477,
+        "num_accepted_tokens": 298,
+        "num_rejected_tokens": 179,
+        "acceptance_rate": 0.6247379454926625,
+        "acceptance_length": 2.874213836477987,
+        "accepted_tokens_per_position": [
+          131,
+          95,
+          72
+        ],
+        "draft_tokens_per_position": [
+          159,
+          159,
+          159
+        ],
+        "acceptance_rate_per_position": [
+          0.8238993710691824,
+          0.5974842767295597,
+          0.4528301886792453
+        ]
+      },
+      "scheduler_snapshot": {
+        "num_running_reqs": 3,
+        "num_waiting_reqs": 0
+      },
+      "request_throughput": {
+        "e2e_latency_seconds": 3.046051025390625,
+        "generation_tokens_per_second": 149.70202278260348,
+        "draft_tokens_per_second": 156.59619488443388
+      }
+    }
+  }
+}

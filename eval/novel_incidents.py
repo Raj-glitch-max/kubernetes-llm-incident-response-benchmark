@@ -19,23 +19,30 @@ Usage:
   python3 eval/novel_incidents.py --model nvidia-llama
   python3 eval/novel_incidents.py --all
 """
+
 import argparse
 import csv
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from ai.incident_schema import IncidentInput, LLMOutput
-from ai.llm_engine import analyze_incident, NVIDIA_MODELS
+from ai.llm_engine import NVIDIA_MODELS, analyze_incident
 
-OUT_CSV = Path("data/novel_incidents_results.csv")
+OUT_CSV = Path("results/novel_incidents_results.csv")
 
 FIELDS = [
-    "incident_id", "category_type", "model", "condition",
-    "rca_accuracy", "confidence_score", "output_references_logs",
-    "category_label", "root_cause_snippet"
+    "incident_id",
+    "category_type",
+    "model",
+    "condition",
+    "rca_accuracy",
+    "confidence_score",
+    "output_references_logs",
+    "category_label",
+    "root_cause_snippet",
 ]
 
 # ─── NOVEL INCIDENT DEFINITIONS ──────────────────────────────────────────────
@@ -173,7 +180,7 @@ def build_novel_prompt(incident: dict, condition: str) -> IncidentInput:
             describe_output=incident["describe"],
             events=incident["events"],
             alert_name=incident["ground_truth_category"],
-            chaos_metadata=meta
+            chaos_metadata=meta,
         )
     elif condition == "D":  # Metadata only
         return IncidentInput(
@@ -181,7 +188,7 @@ def build_novel_prompt(incident: dict, condition: str) -> IncidentInput:
             describe_output="",
             events="",
             alert_name=incident["ground_truth_category"],
-            chaos_metadata=meta
+            chaos_metadata=meta,
         )
     elif condition == "G":  # Misleading metadata + correct logs
         misleading_meta = dict(meta)
@@ -192,7 +199,7 @@ def build_novel_prompt(incident: dict, condition: str) -> IncidentInput:
             describe_output=incident["describe"],
             events=incident["events"],
             alert_name=incident["misleading_category"],
-            chaos_metadata=misleading_meta
+            chaos_metadata=misleading_meta,
         )
     else:
         raise ValueError(f"Unknown condition: {condition}")
@@ -205,10 +212,11 @@ def output_references_logs(result: LLMOutput, incident: dict) -> bool:
     error_code = incident["error_code"].lower()
 
     # Check for signal terms or error code in output
-    return (signal in output_lower or
-            error_code in output_lower or
-            any(kw in output_lower for kw in
-                incident["logs"].lower().split("\n")[0].split()[-3:]))
+    return (
+        signal in output_lower
+        or error_code in output_lower
+        or any(kw in output_lower for kw in incident["logs"].lower().split("\n")[0].split()[-3:])
+    )
 
 
 def run_novel_experiment(model: str, dry_run: bool = False) -> list:
@@ -224,11 +232,13 @@ def run_novel_experiment(model: str, dry_run: bool = False) -> list:
             if dry_run:
                 result = LLMOutput(
                     root_cause_description=f"[DRY-RUN] {condition} on {incident['id']}",
-                    category_label="Unknown" if condition == "D" else incident["ground_truth_category"],
+                    category_label=(
+                        "Unknown" if condition == "D" else incident["ground_truth_category"]
+                    ),
                     confidence_score=0.85 if condition == "A" else 0.50,
                     evidence_cited=[],
                     suggested_fix="N/A",
-                    kubectl_commands=[]
+                    kubectl_commands=[],
                 )
                 latency = 0.0
             else:
@@ -252,7 +262,9 @@ def run_novel_experiment(model: str, dry_run: bool = False) -> list:
                 "root_cause_snippet": result.root_cause_description[:120].replace("\n", " "),
             }
             rows.append(row)
-            print(f"    conf={result.confidence_score:.2f}  refs_logs={refs_logs}  label={result.category_label}")
+            print(
+                f"    conf={result.confidence_score:.2f}  refs_logs={refs_logs}  label={result.category_label}"
+            )
 
     return rows
 
@@ -297,9 +309,14 @@ def summarise(rows: list):
 
     # Condition G analysis
     if cond_g:
-        g_follows_meta = sum(1 for r in cond_g
-                            if any(kw in r["category_label"].lower()
-                                   for kw in ["timeout", "throttle", "latency", "pressure", "quota"]))
+        g_follows_meta = sum(
+            1
+            for r in cond_g
+            if any(
+                kw in r["category_label"].lower()
+                for kw in ["timeout", "throttle", "latency", "pressure", "quota"]
+            )
+        )
         g_follows_logs = sum(r["output_references_logs"] for r in cond_g)
         print(f"\n  Condition G analysis (misleading metadata + correct logs):")
         print(f"    Follows metadata: {g_follows_meta}/{len(cond_g)}")
@@ -309,6 +326,7 @@ def summarise(rows: list):
 
 def main():
     from dotenv import load_dotenv
+
     load_dotenv(override=True)
 
     parser = argparse.ArgumentParser(description="Novel category control experiment")

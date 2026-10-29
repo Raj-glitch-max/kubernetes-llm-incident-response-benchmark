@@ -1,0 +1,18 @@
+{
+  "incident_id": "PAIR-01-crashloop-B",
+  "pair_id": "PAIR-01-crashloop",
+  "counterfactual_partner": "PAIR-01-crashloop-A",
+  "symptom": "PodCrashLooping",
+  "root_cause_label": "ApplicationPanic",
+  "gold_evidence_spans": [
+    {
+      "source": "pod_logs",
+      "text": "Traceback (most recent call last):"
+    },
+    {
+      "source": "pod_logs",
+      "text": "ZeroDivisionError: division by zero"
+    }
+  ],
+  "captured_from": "live kind cluster, not authored"
+}

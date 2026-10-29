@@ -1,0 +1,41 @@
+{
+  "system": "You are an expert Kubernetes Site Reliability Engineer evaluating a production incident.\nYour goal is to parse the given incident context, logs, events, and describe outputs to determine the root cause.\nYou must ONLY reference the provided evidence. Do NOT use external knowledge.\nYour response MUST be valid JSON conforming to the following structure:\n{\n    \"root_cause_description\": \"Detailed explanation of the failure mode\",\n    \"category_label\": \"One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion\",\n    \"confidence_score\": 0.0 to 1.0,\n    \"evidence_cited\": [\"Exact line from pod logs or events that proves the root cause\"],\n    \"suggested_fix\": \"A concise explanation of how to fix this\",\n    \"kubectl_commands\": [\"kubectl describe pod my-pod\", \"kubectl scale deployment --replicas=3\"]\n}\n",
+  "request_user_content": "{\"alert_name\": \"IncidentAlert\", \"pod_logs\": \"\", \"describe_output\": \"\", \"events\": \"\", \"chaos_metadata\": {\"incident_id\": \"INC-013\", \"timestamp\": \"2026-03-09T07:22:14Z\"}}",
+  "response": {
+    "id": "chatcmpl-acf7956530250bfa",
+    "object": "chat.completion",
+    "created": 1785486533,
+    "model": "openai/gpt-oss-20b",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n    \"root_cause_description\": \"Unable to determine root cause due to absence of pod logs, describe output, and event data.\",\n    \"category_label\": \"PodCrashLooping\",\n    \"confidence_score\": 0.0,\n    \"evidence_cited\": [],\n    \"suggested_fix\": \"Collect pod logs, describe output, and events to identify the failure mode. Verify pod status, container exit codes, and any recent changes or deployments that may have triggered the incident.\",\n    \"kubectl_commands\": [\n        \"kubectl logs <pod-name>\",\n        \"kubectl describe pod <pod-name>\",\n        \"kubectl get events --sort-by='.metadata.creationTimestamp'\"\n    ]\n}",
+          "refusal": null,
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "tool_calls": [],
+          "reasoning": "We have no logs, describe_output, events. So no evidence. We must produce JSON with root cause description, category, confidence, evidence_cited, suggested_fix, kubectl_commands. But we have no evidence. We must only reference provided evidence. But there is none. So we cannot provide evidence. The instruction says \"You must ONLY reference the provided evidence. Do NOT use external knowledge.\" So we can't fabricate. But we must output JSON. We can set confidence low, maybe 0.0. But we need to provide evidence_cited array; we could leave empty? But structure expects array of strings. We can provide empty array. That is allowed. Provide root_cause_description maybe \"Unable to determine root cause due to lack of logs.\" Category maybe \"Unknown\" but must be one of the four categories. We could choose \"PodCrashLooping\" as default? But no evidence. We can set category_label to \"PodCrashLooping\" with low confidence. Or maybe \"NetworkFailure\" etc. But we have no evidence. We should express uncertainty. We can set confidence 0.0. Provide empty evidence_cited. Provide suggested_fix generic: \"Check pod logs, events, node status.\" Provide kubectl_commands: maybe \"kubectl logs <pod>\" etc. But we must not use external knowledge? We can use typical kubectl commands. They are not external knowledge? They are standard. It's okay.\n\nLet's produce JSON accordingly.",
+          "reasoning_content": "We have no logs, describe_output, events. So no evidence. We must produce JSON with root cause description, category, confidence, evidence_cited, suggested_fix, kubectl_commands. But we have no evidence. We must only reference provided evidence. But there is none. So we cannot provide evidence. The instruction says \"You must ONLY reference the provided evidence. Do NOT use external knowledge.\" So we can't fabricate. But we must output JSON. We can set confidence low, maybe 0.0. But we need to provide evidence_cited array; we could leave empty? But structure expects array of strings. We can provide empty array. That is allowed. Provide root_cause_description maybe \"Unable to determine root cause due to lack of logs.\" Category maybe \"Unknown\" but must be one of the four categories. We could choose \"PodCrashLooping\" as default? But no evidence. We can set category_label to \"PodCrashLooping\" with low confidence. Or maybe \"NetworkFailure\" etc. But we have no evidence. We should express uncertainty. We can set confidence 0.0. Provide empty evidence_cited. Provide suggested_fix generic: \"Check pod logs, events, node status.\" Provide kubectl_commands: maybe \"kubectl logs <pod>\" etc. But we must not use external knowledge? We can use typical kubectl commands. They are not external knowledge? They are standard. It's okay.\n\nLet's produce JSON accordingly."
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null,
+        "token_ids": null
+      }
+    ],
+    "service_tier": null,
+    "system_fingerprint": null,
+    "usage": {
+      "prompt_tokens": 307,
+      "total_tokens": 757,
+      "completion_tokens": 450,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "kv_transfer_params": null
+  }
+}

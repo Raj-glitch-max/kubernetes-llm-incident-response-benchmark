@@ -1,0 +1,18 @@
+{
+  "incident_id": "PAIR-09-volume-A",
+  "pair_id": "PAIR-09-volume",
+  "counterfactual_partner": "PAIR-09-volume-B",
+  "symptom": "PodStartupFailure",
+  "root_cause_label": "PersistentVolumeClaimMissing",
+  "gold_evidence_spans": [
+    {
+      "source": "describe_output",
+      "text": "Warning  FailedScheduling  1s    default-scheduler  0/2 nodes are available: persistentvolumeclaim \"app-data\" not found. preemption: 0/2 nodes are available: 2 Preemption is not helpful for scheduling."
+    },
+    {
+      "source": "events",
+      "text": "1s          Warning   FailedScheduling   pod/target-app   0/2 nodes are available: persistentvolumeclaim \"app-data\" not found. preemption: 0/2 nodes are available: 2 Preemption is not helpful for scheduling."
+    }
+  ],
+  "captured_from": "live kind cluster, not authored"
+}

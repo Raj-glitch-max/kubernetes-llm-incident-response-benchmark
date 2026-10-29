@@ -1,0 +1,14 @@
+{
+  "incident_id": "PAIR-10-filesystem-B",
+  "pair_id": "PAIR-10-filesystem",
+  "counterfactual_partner": "PAIR-10-filesystem-A",
+  "symptom": "PodCrashLooping",
+  "root_cause_label": "MissingDirectory",
+  "gold_evidence_spans": [
+    {
+      "source": "pod_logs",
+      "text": "FileNotFoundError: [Errno 2] No such file or directory: '/var/log/audit/events.log'"
+    }
+  ],
+  "captured_from": "live kind cluster, not authored"
+}

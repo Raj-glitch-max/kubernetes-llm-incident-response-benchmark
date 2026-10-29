@@ -1,0 +1,29 @@
+{
+  "system": "You are an expert Kubernetes Site Reliability Engineer evaluating a production incident.\nYour goal is to parse the given incident context, logs, events, and describe outputs to determine the root cause.\nYou must ONLY reference the provided evidence. Do NOT use external knowledge.\nYour response MUST be valid JSON conforming to the following structure:\n{\n    \"root_cause_description\": \"Detailed explanation of the failure mode\",\n    \"category_label\": \"One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion\",\n    \"confidence_score\": 0.0 to 1.0,\n    \"evidence_cited\": [\"Exact line from pod logs or events that proves the root cause\"],\n    \"suggested_fix\": \"A concise explanation of how to fix this\",\n    \"kubectl_commands\": [\"kubectl describe pod my-pod\", \"kubectl scale deployment --replicas=3\"]\n}\n",
+  "request_user_content": "{\"alert_name\": \"IncidentAlert\", \"pod_logs\": \"\", \"describe_output\": \"\", \"events\": \"\", \"chaos_metadata\": {\"incident_id\": \"INC-013\", \"timestamp\": \"2026-03-09T07:22:14Z\"}}",
+  "response": {
+    "id": "chatcmpl-d42f4bf4-9e8e-4d44-b7fa-26cd1de781fa",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "content": "{\n    \"root_cause_description\": \"No evidence provided to determine the root cause of the incident.\",\n    \"category_label\": \"PodCrashLooping\",\n    \"confidence_score\": 0.0,\n    \"evidence_cited\": [],\n    \"suggested_fix\": \"Collect pod logs and events to identify the failure mode.\",\n    \"kubectl_commands\": []\n}",
+          "role": "assistant",
+          "reasoning_content": "We need to output JSON with fields. But we have no logs, describe_output, events provided. They are empty strings. Must only reference provided evidence. Since no evidence, root cause description must be based on empty evidence? Probably we must indicate insufficient evidence? But we must still output JSON with fields. root_cause_description can be generic but must only reference provided evidence; we have none, so maybe state \"No evidence provided to determine root cause\". Evidence_cited should be empty list. Category_label? Must be one of allowed. Without evidence, maybe choose \"PodCrashLooping\"? But that's guessing. Must only reference provided evidence; we have none, so maybe choose null? But category must be one of listed strings. Could we leave as empty string? The spec says one of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion. Probably we must pick one, but we have no evidence, so maybe we can choose \"PodCrashLooping\" as placeholder? But that would be unsupported. Better to choose something that aligns with lack of evidence? Maybe \"PodCrashLooping\" is common but not justified.\n\nGiven constraints: \"You must ONLY reference the provided evidence.\" Since evidence is empty, we cannot assert any cause. Perhaps we can set root_cause_description to \"No evidence provided to determine root cause.\" Evidence_cited: [].\n\nCategory_label: maybe we can set to \"\"? But must be one of the listed. Could we set to \"PodCrashLooping\"? That would be unsupported but maybe acceptable as a default? The instruction: \"category_label\": \"One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion\". It doesn't say must be accurate, just that it must be one of those. We can pick any? Probably they expect we pick the most appropriate based on evidence; with none, maybe we choose \"PodCrashLooping\"? But that would be speculation. Maybe we can set to \"PodCrashLooping\" and note that no evidence to confirm.\n\nConfidence_score: since no evidence, maybe 0.0.\n\nSuggested_fix: maybe \"Investigate logs and events to identify failure cause.\" But must be concise.\n\nkubectl_commands: maybe empty array.\n\nWe must output valid JSON.\n\nLet's craft:\n\n{\n  \"root_cause_description\": \"No evidence provided to determine the root cause of the incident.\",\n  \"category_label\": \"PodCrashLooping\",\n  \"confidence_score\": 0.0,\n  \"evidence_cited\": [],\n  \"suggested_fix\": \"Collect pod logs and events to identify the failure mode.\",\n  \"kubectl_commands\": []\n}\n\nCheck JSON validity. Yes.\n\nMake sure fields exactly as required. Provide as JSON only.\n"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "created": 1785486876,
+    "model": "nvidia/nemotron-3-nano-30b-a3b",
+    "service_tier": null,
+    "system_fingerprint": null,
+    "object": "chat.completion",
+    "usage": {
+      "prompt_tokens": 275,
+      "completion_tokens": 669,
+      "total_tokens": 944
+    }
+  }
+}

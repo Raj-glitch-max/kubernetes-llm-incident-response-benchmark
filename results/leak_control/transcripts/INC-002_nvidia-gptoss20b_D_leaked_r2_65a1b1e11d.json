@@ -1,0 +1,41 @@
+{
+  "system": "You are an expert Kubernetes Site Reliability Engineer evaluating a production incident.\nYour goal is to parse the given incident context, logs, events, and describe outputs to determine the root cause.\nYou must ONLY reference the provided evidence. Do NOT use external knowledge.\nYour response MUST be valid JSON conforming to the following structure:\n{\n    \"root_cause_description\": \"Detailed explanation of the failure mode\",\n    \"category_label\": \"One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion\",\n    \"confidence_score\": 0.0 to 1.0,\n    \"evidence_cited\": [\"Exact line from pod logs or events that proves the root cause\"],\n    \"suggested_fix\": \"A concise explanation of how to fix this\",\n    \"kubectl_commands\": [\"kubectl describe pod my-pod\", \"kubectl scale deployment --replicas=3\"]\n}\n",
+  "request_user_content": "{\"alert_name\": \"PodCrashLooping\", \"pod_logs\": \"\", \"describe_output\": \"\", \"events\": \"\", \"chaos_metadata\": {\"incident_id\": \"INC-002\", \"timestamp\": \"2026-03-09T10:40:25Z\", \"chaos_type\": \"pod_kill\", \"ground_truth_category\": \"PodCrashLooping\"}}",
+  "response": {
+    "id": "chatcmpl-80eaa1e5d9e7cc89",
+    "object": "chat.completion",
+    "created": 1785486317,
+    "model": "openai/gpt-oss-20b",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n    \"root_cause_description\": \"The pod entered a crash loop, likely due to an unhandled failure that caused the container to exit repeatedly. Without logs or events, the exact trigger cannot be identified, but the pattern indicates a PodCrashLooping issue.\",\n    \"category_label\": \"PodCrashLooping\",\n    \"confidence_score\": 0.2,\n    \"evidence_cited\": [],\n    \"suggested_fix\": \"Check the container image, startup scripts, and resource limits for errors. Restart the pod after applying any fixes and monitor the logs to confirm stability.\",\n    \"kubectl_commands\": [\n        \"kubectl describe pod <pod-name>\",\n        \"kubectl logs <pod-name> --previous\",\n        \"kubectl delete pod <pod-name>\"\n    ]\n}",
+          "refusal": null,
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "tool_calls": [],
+          "reasoning": "We have an incident. Provided data: alert_name: PodCrashLooping. pod_logs empty, describe_output empty, events empty. So no logs. We must only reference provided evidence. There's no evidence lines. So we cannot cite. But we must produce JSON with fields. We can still produce root_cause_description maybe generic. But evidence_cited empty array. Confidence maybe low. But we must produce valid JSON.\n\nWe have to choose category_label: PodCrashLooping. Confidence maybe 0.2 due to lack of evidence. Provide suggested_fix generic. kubectl_commands: maybe \"kubectl describe pod <pod>\" etc.\n\nLet's craft.",
+          "reasoning_content": "We have an incident. Provided data: alert_name: PodCrashLooping. pod_logs empty, describe_output empty, events empty. So no logs. We must only reference provided evidence. There's no evidence lines. So we cannot cite. But we must produce JSON with fields. We can still produce root_cause_description maybe generic. But evidence_cited empty array. Confidence maybe low. But we must produce valid JSON.\n\nWe have to choose category_label: PodCrashLooping. Confidence maybe 0.2 due to lack of evidence. Provide suggested_fix generic. kubectl_commands: maybe \"kubectl describe pod <pod>\" etc.\n\nLet's craft."
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null,
+        "token_ids": null
+      }
+    ],
+    "service_tier": null,
+    "system_fingerprint": null,
+    "usage": {
+      "prompt_tokens": 330,
+      "total_tokens": 633,
+      "completion_tokens": 303,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "kv_transfer_params": null
+  }
+}

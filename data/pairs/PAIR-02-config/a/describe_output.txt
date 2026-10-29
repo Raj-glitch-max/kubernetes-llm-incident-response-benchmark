@@ -1,0 +1,55 @@
+Name:             target-app
+Namespace:        klrb-pair-02-config-a
+Priority:         0
+Service Account:  default
+Node:             klrb-worker/172.18.0.2
+Start Time:       Sun, 02 Aug 2026 01:18:08 +0530
+Labels:           app=target-app
+Annotations:      <none>
+Status:           Pending
+IP:               10.244.1.62
+IPs:
+  IP:  10.244.1.62
+Containers:
+  app:
+    Container ID:  
+    Image:         python:3.12-alpine
+    Image ID:      
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      python
+      -c
+      import os; print(os.environ['MAX_WORKERS'])
+    State:          Waiting
+      Reason:       CreateContainerConfigError
+    Ready:          False
+    Restart Count:  0
+    Environment:
+      MAX_WORKERS:  <set to the key 'max_workers' of config map 'app-tuning'>  Optional: false
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-rgzhb (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-rgzhb:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              klrb-role=workload
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age              From               Message
+  ----     ------     ----             ----               -------
+  Normal   Scheduled  5s               default-scheduler  Successfully assigned klrb-pair-02-config-a/target-app to klrb-worker
+  Normal   Pulled     5s (x2 over 5s)  kubelet            spec.containers{app}: Container image "python:3.12-alpine" already present on machine
+  Warning  Failed     5s (x2 over 5s)  kubelet            spec.containers{app}: Error: configmap "app-tuning" not found

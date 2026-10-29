@@ -1,0 +1,7 @@
+{
+  "incident_id": "PAIR-03-imagepull-A",
+  "timestamp": "2026-08-01T19:48:26Z",
+  "alert_name": "ImagePullFailure",
+  "namespace": "klrb-pair-03-imagepull-a",
+  "cluster": "kind v1.31.2 (2 nodes)"
+}

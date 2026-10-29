@@ -1,0 +1,41 @@
+{
+  "system": "You are an expert Kubernetes Site Reliability Engineer evaluating a production incident.\nYour goal is to parse the given incident context, logs, events, and describe outputs to determine the root cause.\nYou must ONLY reference the provided evidence. Do NOT use external knowledge.\nYour response MUST be valid JSON conforming to the following structure:\n{\n    \"root_cause_description\": \"Detailed explanation of the failure mode\",\n    \"category_label\": \"One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion\",\n    \"confidence_score\": 0.0 to 1.0,\n    \"evidence_cited\": [\"Exact line from pod logs or events that proves the root cause\"],\n    \"suggested_fix\": \"A concise explanation of how to fix this\",\n    \"kubectl_commands\": [\"kubectl describe pod my-pod\", \"kubectl scale deployment --replicas=3\"]\n}\n",
+  "request_user_content": "{\"alert_name\": \"IncidentAlert\", \"pod_logs\": \"\", \"describe_output\": \"\", \"events\": \"\", \"chaos_metadata\": {\"incident_id\": \"INC-013\", \"timestamp\": \"2026-03-09T07:22:14Z\"}}",
+  "response": {
+    "id": "chatcmpl-b9ceafc2762c2d8a",
+    "object": "chat.completion",
+    "created": 1785484911,
+    "model": "openai/gpt-oss-20b",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n    \"root_cause_description\": \"Unable to determine root cause due to missing pod logs, describe output, and events.\",\n    \"category_label\": \"PodCrashLooping\",\n    \"confidence_score\": 0.0,\n    \"evidence_cited\": [],\n    \"suggested_fix\": \"Collect pod logs, describe output, and events to diagnose the issue.\",\n    \"kubectl_commands\": [\n        \"kubectl logs <pod>\",\n        \"kubectl describe pod <pod>\",\n        \"kubectl get events\"\n    ]\n}",
+          "refusal": null,
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "tool_calls": [],
+          "reasoning": "We have an incident alert. Provided fields: \"pod_logs\": \"\", \"describe_output\": \"\", \"events\": \"\", \"chaos_metadata\": {...}. So no logs, no describe output, no events. We cannot reference evidence. The task: produce JSON with root cause description, category_label, confidence_score, evidence_cited, suggested_fix, kubectl_commands.\n\nGiven no evidence, we cannot determine root cause. We must handle missing data. We can set confidence low, maybe 0.0 or low. But we must produce some plausible root cause? The instructions: \"You must ONLY reference the provided evidence. Do NOT use external knowledge.\" Since no evidence, we cannot cite. We can maybe say evidence_cited empty array. Root cause description maybe \"Unable to determine root cause due to lack of logs and events.\" Category_label maybe \"Unknown\" but must be one of given labels. We could pick \"PodCrashLooping\" as default? But we must only reference provided evidence. Without evidence, we can't. We can set confidence low. We can set suggested_fix generic: \"Collect logs and events to diagnose.\" But that might not be a fix.\n\nBetter: We can produce JSON with root_cause_description: \"Insufficient data to determine root cause.\" category_label: \"PodCrashLooping\" maybe? But we cannot arbitrarily choose. Maybe \"Unknown\" not allowed. We must choose one of the four. We could choose \"ResourceExhaustion\" as generic? But we can't justify. Maybe choose \"PodCrashLooping\" as default? But we should reflect uncertainty.\n\nConfidence_score: 0.0. evidence_cited: [].\n\nSuggested_fix: \"Gather pod logs, describe output, and events to identify the root cause.\"\n\nkubectl_commands: maybe \"kubectl logs <pod>\", \"kubectl describe pod <pod>\", \"kubectl get events\".\n\nBut we must only reference provided evidence. But we can still suggest commands. The instructions: \"Your response MUST be valid JSON conforming to the following structure.\" So we must produce JSON.\n\nThus produce:\n\n{\n  \"root_cause_description\": \"Unable to determine root cause due to missing logs, describe output, and events.\",\n  \"category_label\": \"PodCrashLooping\",\n  \"confidence_score\": 0.0,\n  \"evidence_cited\": [],\n  \"suggested_fix\": \"Collect pod logs, describe output, and events to diagnose the issue.\",\n  \"kubectl_commands\": [\"kubectl logs <pod>\", \"kubectl describe pod <pod>\", \"kubectl get events\"]\n}\n\nBut the instructions: \"You must ONLY reference the provided evidence.\" But we are not referencing any evidence. It's okay. We are not referencing external knowledge. So it's fine.\n\nBut maybe we should set category_label to \"Unknown\" but not allowed. We must pick one of the four. So we choose one arbitrary. Maybe \"NodeNotReady\" but we can't justify. But we can say \"PodCrashLooping\" as default.\n\nConfidence low. Provide empty evidence.\n\nLet's produce.",
+          "reasoning_content": "We have an incident alert. Provided fields: \"pod_logs\": \"\", \"describe_output\": \"\", \"events\": \"\", \"chaos_metadata\": {...}. So no logs, no describe output, no events. We cannot reference evidence. The task: produce JSON with root cause description, category_label, confidence_score, evidence_cited, suggested_fix, kubectl_commands.\n\nGiven no evidence, we cannot determine root cause. We must handle missing data. We can set confidence low, maybe 0.0 or low. But we must produce some plausible root cause? The instructions: \"You must ONLY reference the provided evidence. Do NOT use external knowledge.\" Since no evidence, we cannot cite. We can maybe say evidence_cited empty array. Root cause description maybe \"Unable to determine root cause due to lack of logs and events.\" Category_label maybe \"Unknown\" but must be one of given labels. We could pick \"PodCrashLooping\" as default? But we must only reference provided evidence. Without evidence, we can't. We can set confidence low. We can set suggested_fix generic: \"Collect logs and events to diagnose.\" But that might not be a fix.\n\nBetter: We can produce JSON with root_cause_description: \"Insufficient data to determine root cause.\" category_label: \"PodCrashLooping\" maybe? But we cannot arbitrarily choose. Maybe \"Unknown\" not allowed. We must choose one of the four. We could choose \"ResourceExhaustion\" as generic? But we can't justify. Maybe choose \"PodCrashLooping\" as default? But we should reflect uncertainty.\n\nConfidence_score: 0.0. evidence_cited: [].\n\nSuggested_fix: \"Gather pod logs, describe output, and events to identify the root cause.\"\n\nkubectl_commands: maybe \"kubectl logs <pod>\", \"kubectl describe pod <pod>\", \"kubectl get events\".\n\nBut we must only reference provided evidence. But we can still suggest commands. The instructions: \"Your response MUST be valid JSON conforming to the following structure.\" So we must produce JSON.\n\nThus produce:\n\n{\n  \"root_cause_description\": \"Unable to determine root cause due to missing logs, describe output, and events.\",\n  \"category_label\": \"PodCrashLooping\",\n  \"confidence_score\": 0.0,\n  \"evidence_cited\": [],\n  \"suggested_fix\": \"Collect pod logs, describe output, and events to diagnose the issue.\",\n  \"kubectl_commands\": [\"kubectl logs <pod>\", \"kubectl describe pod <pod>\", \"kubectl get events\"]\n}\n\nBut the instructions: \"You must ONLY reference the provided evidence.\" But we are not referencing any evidence. It's okay. We are not referencing external knowledge. So it's fine.\n\nBut maybe we should set category_label to \"Unknown\" but not allowed. We must pick one of the four. So we choose one arbitrary. Maybe \"NodeNotReady\" but we can't justify. But we can say \"PodCrashLooping\" as default.\n\nConfidence low. Provide empty evidence.\n\nLet's produce."
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null,
+        "token_ids": null
+      }
+    ],
+    "service_tier": null,
+    "system_fingerprint": null,
+    "usage": {
+      "prompt_tokens": 307,
+      "total_tokens": 1051,
+      "completion_tokens": 744,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "kv_transfer_params": null
+  }
+}

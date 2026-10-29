@@ -1,0 +1,2 @@
+LAST SEEN   TYPE      REASON             OBJECT           MESSAGE
+1s          Warning   FailedScheduling   pod/target-app   0/2 nodes are available: persistentvolumeclaim "app-data" not found. preemption: 0/2 nodes are available: 2 Preemption is not helpful for scheduling.

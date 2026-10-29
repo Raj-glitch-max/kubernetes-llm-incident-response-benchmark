@@ -1,0 +1,18 @@
+{
+  "incident_id": "PAIR-01-crashloop-A",
+  "pair_id": "PAIR-01-crashloop",
+  "counterfactual_partner": "PAIR-01-crashloop-B",
+  "symptom": "PodCrashLooping",
+  "root_cause_label": "OOMKilled",
+  "gold_evidence_spans": [
+    {
+      "source": "describe_output",
+      "text": "Reason:       OOMKilled"
+    },
+    {
+      "source": "describe_output",
+      "text": "Exit Code:    137"
+    }
+  ],
+  "captured_from": "live kind cluster, not authored"
+}

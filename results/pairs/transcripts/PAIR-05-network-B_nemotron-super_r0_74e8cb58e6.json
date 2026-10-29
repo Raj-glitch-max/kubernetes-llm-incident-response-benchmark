@@ -1,0 +1,66 @@
+{
+  "system": "You are a senior Kubernetes SRE diagnosing a production incident.\n\nDetermine the root cause using ONLY the telemetry provided. Do not rely on prior\nassumptions about which failures are common.\n\nRespond with valid JSON only:\n{\n  \"root_cause_label\": \"<exactly one of: ApplicationDeadlock, ApplicationPanic, ConfigMapMissing, ConfigValueInvalid, ConnectionRefused, CredentialRejected, DNSResolutionFailure, ImageTagNotFound, InitContainerFailure, LivenessProbeMisconfigured, MissingDirectory, NodeSelectorMismatch, OOMKilled, PersistentVolumeClaimMissing, PortBindingConflict, ReadOnlyFilesystem, RegistryAuthFailure, SecretMissing, StorageClassUnavailable, UnschedulableInsufficientCPU, Unknown>\",\n  \"root_cause_description\": \"one or two sentences\",\n  \"confidence_score\": <0.0 to 1.0>,\n  \"evidence_cited\": [\"<verbatim line copied exactly from the telemetry>\", \"...\"]\n}\n\nRules:\n- \"evidence_cited\" must contain EXACT substrings of the supplied telemetry. Copy\n  them character for character. Do not paraphrase or summarise.\n- If the telemetry does not permit a diagnosis, use \"Unknown\" and confidence 0.0.\n",
+  "user": "{\n  \"alert_name\": \"DependencyUnreachable\",\n  \"incident_id\": \"PAIR-05-network-B\",\n  \"namespace\": \"klrb-pair-05-network-b\",\n  \"pod_logs\": \"===== previous container instance =====\\ncheckout-api starting\\nconnecting to inventory service\\nConnecting to inventory-svc.klrb-pair-05-network-b.svc.cluster.local:8080 (10.96.15.177:8080)\\nwget: can't connect to remote host (10.96.15.177): Connection refused\\nexit code: 1\\n\\n===== current container instance =====\\ncheckout-api starting\\nconnecting to inventory service\\n\",\n  \"describe_output\": \"Name:             target-app\\nNamespace:        klrb-pair-05-network-b\\nPriority:         0\\nService Account:  default\\nNode:             klrb-worker/172.18.0.2\\nStart Time:       Sun, 02 Aug 2026 01:18:44 +0530\\nLabels:           app=target-app\\nAnnotations:      <none>\\nStatus:           Running\\nIP:               10.244.1.68\\nIPs:\\n  IP:  10.244.1.68\\nContainers:\\n  app:\\n    Container ID:  containerd://310a9fad609a2032356a6e175d37af083c2c24c3c0b5ee998e4d2a2ff4bd94dd\\n    Image:         busybox:1.36\\n    Image ID:      docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662\\n    Port:          <none>\\n    Host Port:     <none>\\n    Command:\\n      sh\\n      -c\\n      echo 'checkout-api starting'; echo 'connecting to inventory service'; sleep 8; wget -T 5 -O- http://inventory-svc.klrb-pair-05-network-b.svc.cluster.local:8080/health; echo 'exit code:' $?\\n    State:          Running\\n      Started:      Sun, 02 Aug 2026 01:18:52 +0530\\n    Last State:     Terminated\\n      Reason:       Completed\\n      Exit Code:    0\\n      Started:      Sun, 02 Aug 2026 01:18:44 +0530\\n      Finished:     Sun, 02 Aug 2026 01:18:52 +0530\\n    Ready:          True\\n    Restart Count:  1\\n    Environment:    <none>\\n    Mounts:\\n      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-4zgmk (ro)\\nConditions:\\n  Type                        Status\\n  PodReadyToStartContainers   True \\n  Initialized                 True \\n  Ready                       True \\n  ContainersReady             True \\n  PodScheduled                True \\nVolumes:\\n  kube-api-access-4zgmk:\\n    Type:                    Projected (a volume that contains injected data from multiple sources)\\n    TokenExpirationSeconds:  3607\\n    ConfigMapName:           kube-root-ca.crt\\n    Optional:                false\\n    DownwardAPI:             true\\nQoS Class:                   BestEffort\\nNode-Selectors:              klrb-role=workload\\nTolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s\\n                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s\\nEvents:\\n  Type    Reason     Age               From               Message\\n  ----    ------     ----              ----               -------\\n  Normal  Scheduled  12s               default-scheduler  Successfully assigned klrb-pair-05-network-b/target-app to klrb-worker\\n  Normal  Pulled     4s (x2 over 12s)  kubelet            spec.containers{app}: Container image \\\"busybox:1.36\\\" already present on machine\\n  Normal  Created    4s (x2 over 12s)  kubelet            spec.containers{app}: Created container app\\n  Normal  Started    4s (x2 over 12s)  kubelet            spec.containers{app}: Started container app\\n\",\n  \"events\": \"LAST SEEN   TYPE     REASON      OBJECT           MESSAGE\\n12s         Normal   Scheduled   pod/target-app   Successfully assigned klrb-pair-05-network-b/target-app to klrb-worker\\n4s          Normal   Pulled      pod/target-app   Container image \\\"busybox:1.36\\\" already present on machine\\n4s          Normal   Created     pod/target-app   Created container app\\n4s          Normal   Started     pod/target-app   Started container app\\n\"\n}",
+  "response": {
+    "id": "chatcmpl-4b715bd0-124d-474c-a63a-fe40ac012411",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "content": "{\n  \"root_cause_label\": \"ConnectionRefused\",\n  \"root_cause_description\": \"The application's wget attempt to reach the inventory service resulted in a TCP connection refused, indicating the service is not reachable on the expected port.\",\n  \"confidence_score\": 0.95,\n  \"evidence_cited\": [\n    \"wget: can't connect to remote host (10.96.15.177): Connection refused\"\n  ]\n}",
+          "role": "assistant",
+          "reasoning_content": "We need to determine root cause from telemetry. The pod logs show previous container instance: checkout-api starting, connecting to inventory service, then wget: can't connect to remote host (10.96.15.177): Connection refused, exit code: 1. Current container instance shows checkout-api starting, connecting to inventory service (no further output). The pod is running, container state Running, last state Terminated with Reason: Completed, Exit Code: 0. So the container completed successfully? Wait: The container command includes sleep 8; wget ...; echo 'exit code:' $?. The previous instance had exit code 1 (wget failed). The current instance maybe still running? Actually the describe output shows State: Running, Started: 01:18:52, Last State: Terminated Reason: Completed Exit Code: 0 Started: 01:18:44 Finished: 01:18:52. That indicates the previous container instance (the one that terminated) completed with exit code 0. But the pod logs show previous container instance had exit code 1. There's a mismatch: maybe the logs are from a different container? Let's parse: The pod logs section includes \"===== previous container instance =====\" and then logs showing wget failure. Then \"===== current container instance =====\" shows only startup lines. The describe output shows the container is currently Running, with last state Terminated (Reason: Completed, Exit Code: 0). That suggests the previous container instance (the one that terminated) had exit code 0, not 1. But the logs show exit code 1 for previous instance. Could be that the logs are from an earlier attempt before the current running instance? The current instance may have not yet run the wget command (still sleeping?). The command includes sleep 8 then wget. The container started at 01:18:52, now time? Not given. But the logs show current instance only printed startup lines, not the wget output, meaning it's still in sleep or just started wget but not yet output? The logs may have been captured before the wget runs.\n\nThe alert name is DependencyUnreachable. The incident is about network dependency unreachable. The evidence: wget: can't connect to remote host (10.96.15.177): Connection refused. That indicates the target service (inventory-svc) is not listening on port 8080 or not reachable. Could be due to service not existing, or pod not ready, or network policy, etc. But we need to pick from the list of root cause labels.\n\nList includes: ApplicationDeadlock, ApplicationPanic, ConfigMapMissing, ConfigValueInvalid, ConnectionRefused, CredentialRejected, DNSResolutionFailure, ImageTagNotFound, InitContainerFailure, LivenessProbeMisconfigured, MissingDirectory, NodeSelectorMismatch, OOMKilled, PersistentVolumeClaimMissing, PortBindingConflict, ReadOnlyFilesystem, RegistryAuthFailure, SecretMissing, StorageClassUnavailable, UnschedulableInsufficientCPU, Unknown.\n\nThe observed error: Connection refused. That matches ConnectionRefused label. Indeed, the wget error: \"wget: can't connect to remote host (10.96.15.177): Connection refused\". That's a TCP connection refused. So root cause likely ConnectionRefused.\n\nWe need to provide evidence: exact substring from telemetry. The line: \"wget: can't connect to remote host (10.96.15.177): Connection refused\". That's present in pod_logs.\n\nAlso maybe we need to cite that line exactly. Provide confidence high.\n\nThus output JSON with root_cause_label: \"ConnectionRefused\", description: \"The application attempted to connect to the inventory service but received a TCP connection refused, indicating the service is not listening on the expected port or is unavailable.\", confidence_score: 0.95, evidence_cited: [\"wget: can't connect to remote host (10.96.15.177): Connection refused\"].\n\nMake sure JSON is valid.\n\n"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "created": 1785648943,
+    "model": "nvidia/nemotron-3-super-120b-a12b",
+    "service_tier": null,
+    "system_fingerprint": null,
+    "object": "chat.completion",
+    "usage": {
+      "prompt_tokens": 1503,
+      "completion_tokens": 992,
+      "total_tokens": 2495
+    },
+    "nvext": {
+      "spec_decode": {
+        "enabled": true,
+        "num_speculative_tokens": 3,
+        "method": "mtp",
+        "num_drafts": 339,
+        "num_draft_tokens": 1017,
+        "num_accepted_tokens": 653,
+        "num_rejected_tokens": 364,
+        "acceptance_rate": 0.6420845624385447,
+        "acceptance_length": 2.926253687315634,
+        "accepted_tokens_per_position": [
+          280,
+          215,
+          158
+        ],
+        "draft_tokens_per_position": [
+          339,
+          339,
+          339
+        ],
+        "acceptance_rate_per_position": [
+          0.8259587020648967,
+          0.6342182890855457,
+          0.46607669616519176
+        ]
+      },
+      "scheduler_snapshot": {
+        "num_running_reqs": 4,
+        "num_waiting_reqs": 0
+      },
+      "request_throughput": {
+        "e2e_latency_seconds": 5.921748161315918,
+        "generation_tokens_per_second": 167.5180998881857,
+        "draft_tokens_per_second": 171.7398261958517
+      }
+    }
+  }
+}

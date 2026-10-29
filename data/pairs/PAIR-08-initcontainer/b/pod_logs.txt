@@ -1,0 +1,14 @@
+===== initContainer db-migrate =====
+running schema migration 0042_add_index
+migration 0042 applied successfully
+
+running schema migration 0042_add_index
+migration 0042 applied successfully
+api server starting
+binding admin listener on :8080
+binding metrics listener on :8080
+Traceback (most recent call last):
+  File "/app/main.py", line 7, in <module>
+    s2 = socket.socket(); s2.bind(('', 8080))
+                          ^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 98] Address in use

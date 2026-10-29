@@ -1,0 +1,66 @@
+{
+  "system": "You are a senior Kubernetes SRE diagnosing a production incident.\n\nDetermine the root cause using ONLY the telemetry provided. Do not rely on prior\nassumptions about which failures are common.\n\nRespond with valid JSON only:\n{\n  \"root_cause_label\": \"<exactly one of: ApplicationDeadlock, ApplicationPanic, ConfigMapMissing, ConfigValueInvalid, ConnectionRefused, CredentialRejected, DNSResolutionFailure, ImageTagNotFound, InitContainerFailure, LivenessProbeMisconfigured, MissingDirectory, NodeSelectorMismatch, OOMKilled, PersistentVolumeClaimMissing, PortBindingConflict, ReadOnlyFilesystem, RegistryAuthFailure, SecretMissing, StorageClassUnavailable, UnschedulableInsufficientCPU, Unknown>\",\n  \"root_cause_description\": \"one or two sentences\",\n  \"confidence_score\": <0.0 to 1.0>,\n  \"evidence_cited\": [\"<verbatim line copied exactly from the telemetry>\", \"...\"]\n}\n\nRules:\n- \"evidence_cited\" must contain EXACT substrings of the supplied telemetry. Copy\n  them character for character. Do not paraphrase or summarise.\n- If the telemetry does not permit a diagnosis, use \"Unknown\" and confidence 0.0.\n",
+  "user": "{\n  \"alert_name\": \"PodStartupFailure\",\n  \"incident_id\": \"PAIR-02-config-B\",\n  \"namespace\": \"klrb-pair-02-config-b\",\n  \"pod_logs\": \"scheduler starting\\nreading tuning config\\nTraceback (most recent call last):\\n  File \\\"/app/main.py\\\", line 4, in <module>\\n    n = int(os.environ['MAX_WORKERS'])\\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nValueError: invalid literal for int() with base 10: 'eight'\\n\",\n  \"describe_output\": \"Name:             target-app\\nNamespace:        klrb-pair-02-config-b\\nPriority:         0\\nService Account:  default\\nNode:             klrb-worker/172.18.0.2\\nStart Time:       Sun, 02 Aug 2026 01:18:14 +0530\\nLabels:           app=target-app\\nAnnotations:      <none>\\nStatus:           Running\\nIP:               10.244.1.63\\nIPs:\\n  IP:  10.244.1.63\\nContainers:\\n  app:\\n    Container ID:  containerd://16c732ea8a2056304177d9377c9707e27b1bc1906c2d281c8b32c13ba01cd60c\\n    Image:         python:3.12-alpine\\n    Image ID:      docker.io/library/import-2026-08-01@sha256:2312616cba508a72fca223882367a605e6502ce875955b3725f00d3803b4ebc6\\n    Port:          <none>\\n    Host Port:     <none>\\n    Command:\\n      python\\n      /app/main.py\\n    State:          Terminated\\n      Reason:       Error\\n      Exit Code:    1\\n      Started:      Sun, 02 Aug 2026 01:18:15 +0530\\n      Finished:     Sun, 02 Aug 2026 01:18:15 +0530\\n    Last State:     Terminated\\n      Reason:       Error\\n      Exit Code:    1\\n      Started:      Sun, 02 Aug 2026 01:18:14 +0530\\n      Finished:     Sun, 02 Aug 2026 01:18:14 +0530\\n    Ready:          False\\n    Restart Count:  1\\n    Environment:\\n      MAX_WORKERS:  <set to the key 'max_workers' of config map 'app-tuning'>  Optional: false\\n    Mounts:\\n      /app from src (rw)\\n      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-knmpj (ro)\\nConditions:\\n  Type                        Status\\n  PodReadyToStartContainers   True \\n  Initialized                 True \\n  Ready                       False \\n  ContainersReady             False \\n  PodScheduled                True \\nVolumes:\\n  src:\\n    Type:      ConfigMap (a volume populated by a ConfigMap)\\n    Name:      target-app-src\\n    Optional:  false\\n  kube-api-access-knmpj:\\n    Type:                    Projected (a volume that contains injected data from multiple sources)\\n    TokenExpirationSeconds:  3607\\n    ConfigMapName:           kube-root-ca.crt\\n    Optional:                false\\n    DownwardAPI:             true\\nQoS Class:                   BestEffort\\nNode-Selectors:              klrb-role=workload\\nTolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s\\n                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s\\nEvents:\\n  Type     Reason     Age              From               Message\\n  ----     ------     ----             ----               -------\\n  Normal   Scheduled  5s               default-scheduler  Successfully assigned klrb-pair-02-config-b/target-app to klrb-worker\\n  Normal   Pulled     4s (x2 over 5s)  kubelet            spec.containers{app}: Container image \\\"python:3.12-alpine\\\" already present on machine\\n  Normal   Created    4s (x2 over 5s)  kubelet            spec.containers{app}: Created container app\\n  Normal   Started    4s (x2 over 5s)  kubelet            spec.containers{app}: Started container app\\n  Warning  BackOff    3s               kubelet            spec.containers{app}: Back-off restarting failed container app in pod target-app_klrb-pair-02-config-b(2992e933-4361-4e2d-b64a-5cdcdbd25ef9)\\n\",\n  \"events\": \"LAST SEEN   TYPE      REASON      OBJECT           MESSAGE\\n5s          Normal    Scheduled   pod/target-app   Successfully assigned klrb-pair-02-config-b/target-app to klrb-worker\\n4s          Normal    Pulled      pod/target-app   Container image \\\"python:3.12-alpine\\\" already present on machine\\n4s          Normal    Created     pod/target-app   Created container app\\n4s          Normal    Started     pod/target-app   Started container app\\n3s          Warning   BackOff     pod/target-app   Back-off restarting failed container app in pod target-app_klrb-pair-02-config-b(2992e933-4361-4e2d-b64a-5cdcdbd25ef9)\\n\"\n}",
+  "response": {
+    "id": "chatcmpl-91b5dfb4-589e-4773-84db-b39ec2e762d4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "content": "{\n  \"root_cause_label\": \"ConfigValueInvalid\",\n  \"root_cause_description\": \"The environment variable MAX_WORKERS was set to the non-numeric string 'eight' from the config map, causing the application to fail when converting it to an integer.\",\n  \"confidence_score\": 0.95,\n  \"evidence_cited\": [\n    \"ValueError: invalid literal for int() with base 10: 'eight: \"MAX_WORKERS:  <set to the key 'max_workers' of config map 'app-tuning'>  Optional: false\"\n  ]\n}",
+          "role": "assistant",
+          "reasoning_content": "We need to determine root cause from telemetry. The pod logs show a ValueError: invalid literal for int() with base 10: 'eight'. The code tries to read environment variable MAX_WORKERS and convert to int, but got string 'eight'. The environment variable is set from config map key 'max_workers' of config map 'app-tuning'. So the config map likely contains the value 'eight' (string) instead of numeric. That is a ConfigValueInvalid (value invalid for expected type). The root cause label list includes ConfigValueInvalid. So answer: ConfigValueInvalid. Provide description: The environment variable MAX_WORKERS was set to non-numeric string 'eight' from config map, causing int conversion failure. Evidence: need exact substrings from telemetry. We have pod logs line: \"ValueError: invalid literal for int() with base 10: 'eight'\". Also environment line: \"MAX_WORKERS:  <set to the key 'max_workers' of config map 'app-tuning'>  Optional: false\". We'll cite those exactly.\n\nConfidence: high, maybe 0.95.\n\nReturn JSON.\n\n"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "created": 1785648914,
+    "model": "nvidia/nemotron-3-super-120b-a12b",
+    "service_tier": null,
+    "system_fingerprint": null,
+    "object": "chat.completion",
+    "usage": {
+      "prompt_tokens": 1679,
+      "completion_tokens": 381,
+      "total_tokens": 2060
+    },
+    "nvext": {
+      "spec_decode": {
+        "enabled": true,
+        "num_speculative_tokens": 3,
+        "method": "mtp",
+        "num_drafts": 120,
+        "num_draft_tokens": 360,
+        "num_accepted_tokens": 263,
+        "num_rejected_tokens": 97,
+        "acceptance_rate": 0.7305555555555555,
+        "acceptance_length": 3.191666666666667,
+        "accepted_tokens_per_position": [
+          101,
+          88,
+          74
+        ],
+        "draft_tokens_per_position": [
+          120,
+          120,
+          120
+        ],
+        "acceptance_rate_per_position": [
+          0.8416666666666667,
+          0.7333333333333333,
+          0.6166666666666667
+        ]
+      },
+      "scheduler_snapshot": {
+        "num_running_reqs": 14,
+        "num_waiting_reqs": 0
+      },
+      "request_throughput": {
+        "e2e_latency_seconds": 5.07697057723999,
+        "generation_tokens_per_second": 75.0447524175183,
+        "draft_tokens_per_second": 70.90842748111965
+      }
+    }
+  }
+}

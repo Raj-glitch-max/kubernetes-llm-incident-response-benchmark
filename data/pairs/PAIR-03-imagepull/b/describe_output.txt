@@ -1,0 +1,57 @@
+Name:             target-app
+Namespace:        klrb-pair-03-imagepull-b
+Priority:         0
+Service Account:  default
+Node:             klrb-worker/172.18.0.2
+Start Time:       Sun, 02 Aug 2026 01:18:26 +0530
+Labels:           app=target-app
+Annotations:      <none>
+Status:           Pending
+IP:               10.244.1.65
+IPs:
+  IP:  10.244.1.65
+Containers:
+  app:
+    Container ID:  
+    Image:         ghcr.io/klrb-private-registry/internal-service:v2
+    Image ID:      
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      sh
+      -c
+      sleep 3600
+    State:          Waiting
+      Reason:       ErrImagePull
+    Ready:          False
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-smmq4 (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-smmq4:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              klrb-role=workload
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age   From               Message
+  ----     ------     ----  ----               -------
+  Normal   Scheduled  5s    default-scheduler  Successfully assigned klrb-pair-03-imagepull-b/target-app to klrb-worker
+  Normal   Pulling    4s    kubelet            spec.containers{app}: Pulling image "ghcr.io/klrb-private-registry/internal-service:v2"
+  Warning  Failed     4s    kubelet            spec.containers{app}: Failed to pull image "ghcr.io/klrb-private-registry/internal-service:v2": failed to pull and unpack image "ghcr.io/klrb-private-registry/internal-service:v2": failed to resolve reference "ghcr.io/klrb-private-registry/internal-service:v2": failed to authorize: failed to fetch anonymous token: unexpected status from GET request to https://ghcr.io/token?scope=repository%3Aklrb-private-registry%2Finternal-service%3Apull&service=ghcr.io: 403 Forbidden
+  Warning  Failed     4s    kubelet            spec.containers{app}: Error: ErrImagePull
+  Normal   BackOff    3s    kubelet            spec.containers{app}: Back-off pulling image "ghcr.io/klrb-private-registry/internal-service:v2"
+  Warning  Failed     3s    kubelet            spec.containers{app}: Error: ImagePullBackOff

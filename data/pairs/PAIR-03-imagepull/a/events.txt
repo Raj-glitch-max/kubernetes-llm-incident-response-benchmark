@@ -1,0 +1,7 @@
+LAST SEEN   TYPE      REASON      OBJECT           MESSAGE
+5s          Normal    Scheduled   pod/target-app   Successfully assigned klrb-pair-03-imagepull-a/target-app to klrb-worker
+4s          Normal    Pulling     pod/target-app   Pulling image "busybox:tag-does-not-exist-20260802"
+3s          Warning   Failed      pod/target-app   Failed to pull image "busybox:tag-does-not-exist-20260802": rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/library/busybox:tag-does-not-exist-20260802": failed to resolve reference "docker.io/library/busybox:tag-does-not-exist-20260802": docker.io/library/busybox:tag-does-not-exist-20260802: not found
+3s          Warning   Failed      pod/target-app   Error: ErrImagePull
+3s          Normal    BackOff     pod/target-app   Back-off pulling image "busybox:tag-does-not-exist-20260802"
+3s          Warning   Failed      pod/target-app   Error: ImagePullBackOff

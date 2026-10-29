@@ -1,0 +1,4 @@
+LAST SEEN   TYPE      REASON      OBJECT           MESSAGE
+5s          Normal    Scheduled   pod/target-app   Successfully assigned klrb-pair-02-config-a/target-app to klrb-worker
+5s          Normal    Pulled      pod/target-app   Container image "python:3.12-alpine" already present on machine
+5s          Warning   Failed      pod/target-app   Error: configmap "app-tuning" not found

@@ -1,0 +1,18 @@
+{
+  "incident_id": "PAIR-04-pending-A",
+  "pair_id": "PAIR-04-pending",
+  "counterfactual_partner": "PAIR-04-pending-B",
+  "symptom": "PodUnschedulable",
+  "root_cause_label": "UnschedulableInsufficientCPU",
+  "gold_evidence_spans": [
+    {
+      "source": "describe_output",
+      "text": "Warning  FailedScheduling  1s    default-scheduler  0/2 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint {node-role.kubernetes.io/control-plane: }. preemption: 0/2 nodes are available: 1 No preemption victims found for incoming pod, 1 Preemption is not helpful for scheduling."
+    },
+    {
+      "source": "events",
+      "text": "1s          Warning   FailedScheduling   pod/target-app   0/2 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint {node-role.kubernetes.io/control-plane: }. preemption: 0/2 nodes are available: 1 No preemption victims found for incoming pod, 1 Preemption is not helpful for scheduling."
+    }
+  ],
+  "captured_from": "live kind cluster, not authored"
+}

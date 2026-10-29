@@ -1,0 +1,3 @@
+LAST SEEN   TYPE      REASON             OBJECT           MESSAGE
+1s          Warning   FailedScheduling   pod/target-app   0/2 nodes are available: pod has unbound immediate PersistentVolumeClaims. preemption: 0/2 nodes are available: 2 Preemption is not helpful for scheduling.
+2s          Warning   ProvisioningFailed   persistentvolumeclaim/app-data   storageclass.storage.k8s.io "fast-nvme-tier0" not found

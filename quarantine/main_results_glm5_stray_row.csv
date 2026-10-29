@@ -1,0 +1,2 @@
+model,incident_id,chaos_type,latency_sec,rca_accuracy,log_faithfulness,confidence_score,hallucination_penalty,cmd_executability,remediation_safe,regime,p1_flag
+z-ai/glm5,INC-000,crash_loop,0.0,1,0.0,1.0,1.0,0.0,1,CONFIDENT_LIAR,False

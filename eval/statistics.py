@@ -13,6 +13,7 @@ Usage:
   python3 eval/statistics.py --bootstrap              # just bootstrap CIs
   python3 eval/statistics.py --compare-strict-d       # D vs D-strict comparison
 """
+
 import argparse
 import json
 from pathlib import Path
@@ -21,10 +22,10 @@ import numpy as np
 import pandas as pd
 from scipy.stats import binomtest
 
-
 # ---------------------------------------------------------------------------
 # 1. McNemar's Test — Condition A vs Condition D accuracy
 # ---------------------------------------------------------------------------
+
 
 def mcnemar_ablation(csv_path: str = "data/ablation_results.csv") -> dict:
     """
@@ -104,6 +105,7 @@ def print_mcnemar(results: dict):
 # 2. Strict-D comparison — how much does label stripping change accuracy?
 # ---------------------------------------------------------------------------
 
+
 def compare_strict_d(
     regular_csv: str = "data/ablation_results.csv",
     strict_csv: str = "data/ablation_results_strict.csv",
@@ -119,9 +121,9 @@ def compare_strict_d(
     )
 
     strict = pd.read_csv(strict_csv)
-    strict = strict[strict["condition"] == "D-strict"][["incident_id", "model", "rca_accuracy"]].rename(
-        columns={"rca_accuracy": "acc_D_strict"}
-    )
+    strict = strict[strict["condition"] == "D-strict"][
+        ["incident_id", "model", "rca_accuracy"]
+    ].rename(columns={"rca_accuracy": "acc_D_strict"})
 
     merged = pd.merge(reg, strict, on=["incident_id", "model"], how="inner")
     merged["delta"] = merged["acc_D_leaked"] - merged["acc_D_strict"]
@@ -152,6 +154,7 @@ def print_strict_d_comparison(df: pd.DataFrame):
 # 3. Bootstrap Confidence Intervals
 # ---------------------------------------------------------------------------
 
+
 def bootstrap_ci(values: list, n: int = 10000, ci: float = 0.95) -> tuple:
     """Bootstrap confidence interval for the mean of a list of values."""
     vals = np.array(values, dtype=float)
@@ -181,17 +184,21 @@ def leaderboard_with_ci(
         n = len(accs)
         mean_acc = float(np.mean(accs))
         lo, hi = bootstrap_ci(accs, n=n_bootstrap)
-        rows.append({
-            "model": model,
-            "n": n,
-            "rca_accuracy": round(mean_acc, 3),
-            "ci_lo": lo,
-            "ci_hi": hi,
-            "ci_str": f"[{lo:.3f}, {hi:.3f}]",
-            # Pull extra metrics from leaderboard.json if available
-            "hallucination_penalty": lb.get(model, {}).get("hallucination_penalty", float("nan")),
-            "log_faithfulness": lb.get(model, {}).get("log_faithfulness", float("nan")),
-        })
+        rows.append(
+            {
+                "model": model,
+                "n": n,
+                "rca_accuracy": round(mean_acc, 3),
+                "ci_lo": lo,
+                "ci_hi": hi,
+                "ci_str": f"[{lo:.3f}, {hi:.3f}]",
+                # Pull extra metrics from leaderboard.json if available
+                "hallucination_penalty": lb.get(model, {}).get(
+                    "hallucination_penalty", float("nan")
+                ),
+                "log_faithfulness": lb.get(model, {}).get("log_faithfulness", float("nan")),
+            }
+        )
 
     return pd.DataFrame(rows).sort_values("rca_accuracy", ascending=False).reset_index(drop=True)
 
@@ -216,12 +223,16 @@ def print_leaderboard_ci(df: pd.DataFrame):
 # Main
 # ---------------------------------------------------------------------------
 
+
 def main():
     parser = argparse.ArgumentParser(description="Statistical validation for K8s RCA benchmark")
     parser.add_argument("--mcnemar", action="store_true", help="McNemar A vs D test only")
     parser.add_argument("--bootstrap", action="store_true", help="Bootstrap CI table only")
-    parser.add_argument("--compare-strict-d", action="store_true",
-                        help="Compare D (label-leaked) vs D-strict (label-stripped)")
+    parser.add_argument(
+        "--compare-strict-d",
+        action="store_true",
+        help="Compare D (label-leaked) vs D-strict (label-stripped)",
+    )
     parser.add_argument("--ablation-csv", default="data/ablation_results.csv")
     parser.add_argument("--incidents-csv", default="results/main_results.csv")
     parser.add_argument("--leaderboard-json", default="data/leaderboard.json")

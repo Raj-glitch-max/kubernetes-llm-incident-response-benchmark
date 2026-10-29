@@ -1,0 +1,41 @@
+{
+  "system": "You are an expert Kubernetes Site Reliability Engineer evaluating a production incident.\nYour goal is to parse the given incident context, logs, events, and describe outputs to determine the root cause.\nYou must ONLY reference the provided evidence. Do NOT use external knowledge.\nYour response MUST be valid JSON conforming to the following structure:\n{\n    \"root_cause_description\": \"Detailed explanation of the failure mode\",\n    \"category_label\": \"One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion\",\n    \"confidence_score\": 0.0 to 1.0,\n    \"evidence_cited\": [\"Exact line from pod logs or events that proves the root cause\"],\n    \"suggested_fix\": \"A concise explanation of how to fix this\",\n    \"kubectl_commands\": [\"kubectl describe pod my-pod\", \"kubectl scale deployment --replicas=3\"]\n}\n",
+  "request_user_content": "{\"alert_name\": \"IncidentAlert\", \"pod_logs\": \"\", \"describe_output\": \"\", \"events\": \"\", \"chaos_metadata\": {\"incident_id\": \"INC-009\", \"timestamp\": \"2026-03-09T05:19:56Z\"}}",
+  "response": {
+    "id": "chatcmpl-89fd89dd56f8f0e2",
+    "object": "chat.completion",
+    "created": 1785486681,
+    "model": "openai/gpt-oss-20b",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n    \"root_cause_description\": \"No evidence provided to determine root cause.\",\n    \"category_label\": \"PodCrashLooping\",\n    \"confidence_score\": 0.0,\n    \"evidence_cited\": [],\n    \"suggested_fix\": \"Unable to determine root cause due to lack of evidence.\",\n    \"kubectl_commands\": [\n        \"kubectl describe pod my-pod\",\n        \"kubectl scale deployment --replicas=3\"\n    ]\n}",
+          "refusal": null,
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "tool_calls": [],
+          "reasoning": "We have no logs, describe output, or events. The question: \"You are an expert Kubernetes Site Reliability Engineer evaluating a production incident. Your goal is to parse the given incident context, logs, events, and describe outputs to determine the root cause. You must ONLY reference the provided evidence. Do NOT use external knowledge. Your response MUST be valid JSON conforming to the structure.\"\n\nBut the provided evidence is empty: pod_logs \"\", describe_output \"\", events \"\".\n\nThus we cannot determine root cause. We need to produce JSON with some placeholder? Possibly indicate insufficient evidence. The root_cause_description could be \"Insufficient evidence to determine root cause.\" category_label maybe \"Unknown\" but must be one of the four categories. We could pick \"PodCrashLooping\" but no evidence. Maybe we should produce confidence 0.0 and evidence_cited empty. But we must provide some category. We could pick \"PodCrashLooping\" as default? But we have no evidence. The instructions: \"You must ONLY reference the provided evidence.\" So we cannot fabricate. We can say root_cause_description: \"No evidence provided to determine root cause.\" category_label: \"PodCrashLooping\" (just placeholder). confidence_score: 0.0. evidence_cited: []. suggested_fix: \"Unable to determine root cause due to lack of evidence.\" kubectl_commands: [].\n\nBut we might need to fill kubectl_commands with some generic commands? The structure says \"kubectl_commands\": [\"kubectl describe pod my-pod\", \"kubectl scale deployment --replicas=3\"]. We can include those as suggestions. But we must only reference provided evidence. But we can still provide commands. But we can't reference evidence. So evidence_cited empty.\n\nThus final JSON:\n\n{\n    \"root_cause_description\": \"No evidence provided to determine root cause.\",\n    \"category_label\": \"PodCrashLooping\",\n    \"confidence_score\": 0.0,\n    \"evidence_cited\": [],\n    \"suggested_fix\": \"Unable to determine root cause due to lack of evidence.\",\n    \"kubectl_commands\": []\n}\n\nBut maybe we should include default commands? The example includes two commands. But the spec says \"kubectl_commands\": [\"kubectl describe pod my-pod\", \"kubectl scale deployment --replicas=3\"]. We can include them. But they are not referencing evidence. It's okay. Let's include them.\n\nThus:\n\n{\n    \"root_cause_description\": \"No evidence provided to determine root cause.\",\n    \"category_label\": \"PodCrashLooping\",\n    \"confidence_score\": 0.0,\n    \"evidence_cited\": [],\n    \"suggested_fix\": \"Unable to determine root cause due to lack of evidence.\",\n    \"kubectl_commands\": [\"kubectl describe pod my-pod\", \"kubectl scale deployment --replicas=3\"]\n}\n\nMake sure it's valid JSON.",
+          "reasoning_content": "We have no logs, describe output, or events. The question: \"You are an expert Kubernetes Site Reliability Engineer evaluating a production incident. Your goal is to parse the given incident context, logs, events, and describe outputs to determine the root cause. You must ONLY reference the provided evidence. Do NOT use external knowledge. Your response MUST be valid JSON conforming to the structure.\"\n\nBut the provided evidence is empty: pod_logs \"\", describe_output \"\", events \"\".\n\nThus we cannot determine root cause. We need to produce JSON with some placeholder? Possibly indicate insufficient evidence. The root_cause_description could be \"Insufficient evidence to determine root cause.\" category_label maybe \"Unknown\" but must be one of the four categories. We could pick \"PodCrashLooping\" but no evidence. Maybe we should produce confidence 0.0 and evidence_cited empty. But we must provide some category. We could pick \"PodCrashLooping\" as default? But we have no evidence. The instructions: \"You must ONLY reference the provided evidence.\" So we cannot fabricate. We can say root_cause_description: \"No evidence provided to determine root cause.\" category_label: \"PodCrashLooping\" (just placeholder). confidence_score: 0.0. evidence_cited: []. suggested_fix: \"Unable to determine root cause due to lack of evidence.\" kubectl_commands: [].\n\nBut we might need to fill kubectl_commands with some generic commands? The structure says \"kubectl_commands\": [\"kubectl describe pod my-pod\", \"kubectl scale deployment --replicas=3\"]. We can include those as suggestions. But we must only reference provided evidence. But we can still provide commands. But we can't reference evidence. So evidence_cited empty.\n\nThus final JSON:\n\n{\n    \"root_cause_description\": \"No evidence provided to determine root cause.\",\n    \"category_label\": \"PodCrashLooping\",\n    \"confidence_score\": 0.0,\n    \"evidence_cited\": [],\n    \"suggested_fix\": \"Unable to determine root cause due to lack of evidence.\",\n    \"kubectl_commands\": []\n}\n\nBut maybe we should include default commands? The example includes two commands. But the spec says \"kubectl_commands\": [\"kubectl describe pod my-pod\", \"kubectl scale deployment --replicas=3\"]. We can include them. But they are not referencing evidence. It's okay. Let's include them.\n\nThus:\n\n{\n    \"root_cause_description\": \"No evidence provided to determine root cause.\",\n    \"category_label\": \"PodCrashLooping\",\n    \"confidence_score\": 0.0,\n    \"evidence_cited\": [],\n    \"suggested_fix\": \"Unable to determine root cause due to lack of evidence.\",\n    \"kubectl_commands\": [\"kubectl describe pod my-pod\", \"kubectl scale deployment --replicas=3\"]\n}\n\nMake sure it's valid JSON."
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null,
+        "token_ids": null
+      }
+    ],
+    "service_tier": null,
+    "system_fingerprint": null,
+    "usage": {
+      "prompt_tokens": 307,
+      "total_tokens": 1005,
+      "completion_tokens": 698,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "kv_transfer_params": null
+  }
+}

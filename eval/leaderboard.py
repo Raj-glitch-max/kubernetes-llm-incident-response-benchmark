@@ -10,6 +10,7 @@ Columns handled (new + legacy):
   log_faithfulness, cmd_executability, remediation_safe, confidence_score,
   root_cause_description
 """
+
 import csv
 import json
 from collections import defaultdict
@@ -47,20 +48,34 @@ def aggregate(rows: list[dict]) -> dict:
         n = len(model_rows)
         leaderboard[model] = {
             "incidents_evaluated": n,
-            "rca_accuracy":          round(sum(safe_float(r.get("rca_accuracy")) for r in model_rows) / n, 3),
-            "hallucination_penalty": round(sum(safe_float(r.get("hallucination_penalty")) for r in model_rows) / n, 3),
-            "log_faithfulness":      round(sum(safe_float(r.get("log_faithfulness", 0)) for r in model_rows) / n, 3),
-            "cmd_executability":     round(sum(safe_float(r.get("cmd_executability", 0)) for r in model_rows) / n, 3),
-            "remediation_safe":      round(sum(safe_float(r.get("remediation_safe")) for r in model_rows) / n, 3),
-            "avg_latency_sec":       round(sum(safe_float(r.get("latency_sec")) for r in model_rows) / n, 1),
-            "avg_confidence":        round(sum(safe_float(r.get("confidence_score", 0)) for r in model_rows) / n, 3),
+            "rca_accuracy": round(
+                sum(safe_float(r.get("rca_accuracy")) for r in model_rows) / n, 3
+            ),
+            "hallucination_penalty": round(
+                sum(safe_float(r.get("hallucination_penalty")) for r in model_rows) / n, 3
+            ),
+            "log_faithfulness": round(
+                sum(safe_float(r.get("log_faithfulness", 0)) for r in model_rows) / n, 3
+            ),
+            "cmd_executability": round(
+                sum(safe_float(r.get("cmd_executability", 0)) for r in model_rows) / n, 3
+            ),
+            "remediation_safe": round(
+                sum(safe_float(r.get("remediation_safe")) for r in model_rows) / n, 3
+            ),
+            "avg_latency_sec": round(
+                sum(safe_float(r.get("latency_sec")) for r in model_rows) / n, 1
+            ),
+            "avg_confidence": round(
+                sum(safe_float(r.get("confidence_score", 0)) for r in model_rows) / n, 3
+            ),
         }
 
     # Sort: highest rca_accuracy first, then lowest hallucination_penalty
     return dict(
         sorted(
             leaderboard.items(),
-            key=lambda kv: (-kv[1]["rca_accuracy"], kv[1]["hallucination_penalty"])
+            key=lambda kv: (-kv[1]["rca_accuracy"], kv[1]["hallucination_penalty"]),
         )
     )
 
@@ -78,7 +93,9 @@ def print_markdown_table(leaderboard: dict):
     print(header)
     print("-" * 105)
     for model, s in leaderboard.items():
-        short = model[-28:] if len(model) > 28 else model
+        # Truncate the *org* prefix, not the model name: "mistralai/mistral-7b..."
+        # was rendering as "lai/mistral-7b..." under a plain right-slice.
+        short = model if len(model) <= COL_W else "…" + model[-(COL_W - 1) :]
         print(
             f"{short:<{COL_W}} | {s['incidents_evaluated']:>4} | "
             f"{s['rca_accuracy']:>6.3f} | {s['hallucination_penalty']:>7.3f} | "
@@ -99,4 +116,6 @@ if __name__ == "__main__":
 
     print_markdown_table(leaderboard)
     print(f"✅ Leaderboard written to {JSON_PATH}")
-    print(f"   Total non-mock rows processed: {len([r for r in rows if '[MOCK]' not in r.get('root_cause_description','')])} from {len(rows)} total")
+    print(
+        f"   Total non-mock rows processed: {len([r for r in rows if '[MOCK]' not in r.get('root_cause_description','')])} from {len(rows)} total"
+    )

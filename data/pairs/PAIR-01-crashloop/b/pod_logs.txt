@@ -1,0 +1,8 @@
+report-builder starting
+loading pricing table
+computing unit cost
+Traceback (most recent call last):
+  File "/app/main.py", line 7, in <module>
+    print(100 / rate)
+          ~~~~^~~~~~
+ZeroDivisionError: division by zero

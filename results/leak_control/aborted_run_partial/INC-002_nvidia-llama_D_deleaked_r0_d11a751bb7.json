@@ -1,0 +1,41 @@
+{
+  "system": "You are an expert Kubernetes Site Reliability Engineer evaluating a production incident.\nYour goal is to parse the given incident context, logs, events, and describe outputs to determine the root cause.\nYou must ONLY reference the provided evidence. Do NOT use external knowledge.\nYour response MUST be valid JSON conforming to the following structure:\n{\n    \"root_cause_description\": \"Detailed explanation of the failure mode\",\n    \"category_label\": \"One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion\",\n    \"confidence_score\": 0.0 to 1.0,\n    \"evidence_cited\": [\"Exact line from pod logs or events that proves the root cause\"],\n    \"suggested_fix\": \"A concise explanation of how to fix this\",\n    \"kubectl_commands\": [\"kubectl describe pod my-pod\", \"kubectl scale deployment --replicas=3\"]\n}\n",
+  "request_user_content": "{\"alert_name\": \"IncidentAlert\", \"pod_logs\": \"\", \"describe_output\": \"\", \"events\": \"\", \"chaos_metadata\": {\"incident_id\": \"INC-002\", \"timestamp\": \"2026-03-09T10:40:25Z\"}}",
+  "response": {
+    "id": "chatcmpl-9eb8a329890a1cd0",
+    "object": "chat.completion",
+    "created": 1785484507,
+    "model": "meta/llama-3.1-70b-instruct",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Since there is no evidence provided in the pod logs, describe output, or events, it's impossible to accurately determine the root cause of the incident.\n\nHowever, I can still provide a response in the required JSON format, indicating that there's insufficient data to make a determination.\n\n```json\n{\n  \"root_cause_description\": \"Insufficient data to determine the root cause of the incident.\",\n  \"category_label\": \"Unknown\",\n  \"confidence_score\": 0.0,\n  \"evidence_cited\": [],\n  \"suggested_fix\": \"Gather more information by checking pod logs, describe output, and events to identify the root cause of the incident.\",\n  \"kubectl_commands\": [\n    \"kubectl get pods --all-namespaces\",\n    \"kubectl describe pod <pod_name> --namespace=<namespace>\",\n    \"kubectl get events --all-namespaces\"\n  ]\n}\n```\n\nIn this response, I've suggested some general kubectl commands that can help gather more information about the incident. However, without actual evidence, it's impossible to provide a more specific root cause description, category label, or suggested fix.",
+          "refusal": null,
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "tool_calls": [],
+          "reasoning": null,
+          "reasoning_content": null
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null,
+        "token_ids": null
+      }
+    ],
+    "service_tier": null,
+    "system_fingerprint": null,
+    "usage": {
+      "prompt_tokens": 267,
+      "total_tokens": 495,
+      "completion_tokens": 228,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "kv_transfer_params": null
+  }
+}

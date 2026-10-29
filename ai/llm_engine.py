@@ -2,10 +2,10 @@ import json
 import os
 import time
 from typing import Optional
-from dotenv import load_dotenv
 
 import openai
 from anthropic import Anthropic
+from dotenv import load_dotenv
 
 from ai.incident_schema import IncidentInput, LLMOutput
 
@@ -19,35 +19,37 @@ NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
 # All NVIDIA NIM models supported — add any model slug here
 # Use `nvidia-llama` or `nvidia-mistral` as convenient short aliases
 NVIDIA_MODELS = {
-    "nvidia-glm47":      "z-ai/glm4.7",
-    "z-ai/glm4.7":       "z-ai/glm4.7",
-    "nvidia-llama":      "meta/llama-3.1-70b-instruct",
-    "nvidia-mistral":    "mistralai/mistral-7b-instruct-v0.3",
-    "nvidia-gptoss20b":  "openai/gpt-oss-20b",
+    "nvidia-glm47": "z-ai/glm4.7",
+    "z-ai/glm4.7": "z-ai/glm4.7",
+    "nvidia-llama": "meta/llama-3.1-70b-instruct",
+    "nvidia-mistral": "mistralai/mistral-7b-instruct-v0.3",
+    "nvidia-gptoss20b": "openai/gpt-oss-20b",
 }
 
 
 def call_gpt4_turbo(incident: IncidentInput) -> LLMOutput:
     client = openai.Client(api_key=os.getenv("OPENAI_API_KEY"))
-    
-    user_content = json.dumps({
-        "alert_name": incident.alert_name,
-        "pod_logs": incident.pod_logs,
-        "describe_output": incident.describe_output,
-        "events": incident.events,
-        "chaos_metadata": incident.chaos_metadata
-    })
-    
+
+    user_content = json.dumps(
+        {
+            "alert_name": incident.alert_name,
+            "pod_logs": incident.pod_logs,
+            "describe_output": incident.describe_output,
+            "events": incident.events,
+            "chaos_metadata": incident.chaos_metadata,
+        }
+    )
+
     response = client.chat.completions.create(
         model="gpt-4-turbo",
         response_format={"type": "json_object"},
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": user_content}
+            {"role": "user", "content": user_content},
         ],
-        temperature=0.0
+        temperature=0.0,
     )
-    
+
     raw_json = response.choices[0].message.content
     data = json.loads(raw_json)
     return LLMOutput(**data)
@@ -55,15 +57,17 @@ def call_gpt4_turbo(incident: IncidentInput) -> LLMOutput:
 
 def call_claude3_sonnet(incident: IncidentInput) -> LLMOutput:
     client = Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
-    
-    user_content = json.dumps({
-        "alert_name": incident.alert_name,
-        "pod_logs": incident.pod_logs,
-        "describe_output": incident.describe_output,
-        "events": incident.events,
-        "chaos_metadata": incident.chaos_metadata
-    })
-    
+
+    user_content = json.dumps(
+        {
+            "alert_name": incident.alert_name,
+            "pod_logs": incident.pod_logs,
+            "describe_output": incident.describe_output,
+            "events": incident.events,
+            "chaos_metadata": incident.chaos_metadata,
+        }
+    )
+
     response = client.messages.create(
         model="claude-3-sonnet-20240229",
         max_tokens=4096,
@@ -71,9 +75,9 @@ def call_claude3_sonnet(incident: IncidentInput) -> LLMOutput:
         messages=[
             {"role": "user", "content": f"Analyze this incident and return JSON: {user_content}"}
         ],
-        temperature=0.0
+        temperature=0.0,
     )
-    
+
     raw_text = response.content[0].text.strip()
     if raw_text.startswith("```json"):
         raw_text = raw_text.split("```json")[-1].split("```")[0].strip()
@@ -121,24 +125,27 @@ def _extract_json_from_raw(raw: str, model_label: str) -> dict:
     try:
         return json.loads(raw)
     except json.JSONDecodeError:
-        start_idx = raw.find('{')
-        end_idx = raw.rfind('}')
+        start_idx = raw.find("{")
+        end_idx = raw.rfind("}")
         if start_idx == -1 or end_idx == -1 or start_idx > end_idx:
             raise ValueError(
                 f"{model_label} returned non-JSON output (length={len(raw)}): {raw[:400]}"
             )
-        
-        json_str = raw[start_idx:end_idx + 1]
+
+        json_str = raw[start_idx : end_idx + 1]
         try:
             return json.loads(json_str)
         except json.JSONDecodeError as err:
             import ast
+
             try:
                 # ast.literal_eval can parse some slightly malformed python dicts
                 return ast.literal_eval(json_str)
             except Exception:
                 # If it still fails, bubble up the specific decode error
-                raise ValueError(f"{model_label} returned malformed JSON: {err}\\nRaw:\\n{json_str}")
+                raise ValueError(
+                    f"{model_label} returned malformed JSON: {err}\\nRaw:\\n{json_str}"
+                )
 
 
 def call_nvidia_nim(model_id: str, incident: IncidentInput) -> LLMOutput:
@@ -148,7 +155,8 @@ def call_nvidia_nim(model_id: str, incident: IncidentInput) -> LLMOutput:
     """
     import httpx
     from dotenv import load_dotenv as _load_key
-    _env_path = os.path.join(os.getcwd(), '.env')
+
+    _env_path = os.path.join(os.getcwd(), ".env")
     _load_key(_env_path, override=True)
 
     transport = httpx.HTTPTransport(retries=2)
@@ -158,27 +166,29 @@ def call_nvidia_nim(model_id: str, incident: IncidentInput) -> LLMOutput:
         api_key=os.getenv("NVIDIA_API_KEY"),
         base_url=NVIDIA_BASE_URL,
         http_client=http_client,
-        max_retries=2
+        max_retries=2,
     )
 
-    user_content = json.dumps({
-        "alert_name": incident.alert_name,
-        "pod_logs": incident.pod_logs,
-        "describe_output": incident.describe_output,
-        "events": incident.events,
-        "chaos_metadata": incident.chaos_metadata
-    })
+    user_content = json.dumps(
+        {
+            "alert_name": incident.alert_name,
+            "pod_logs": incident.pod_logs,
+            "describe_output": incident.describe_output,
+            "events": incident.events,
+            "chaos_metadata": incident.chaos_metadata,
+        }
+    )
 
     stream = client.chat.completions.create(
         model=model_id,
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": user_content}
+            {"role": "user", "content": user_content},
         ],
         temperature=0.6,
         top_p=0.9,
         max_tokens=2048,
-        stream=True
+        stream=True,
     )
 
     raw = _parse_nvidia_stream_response(stream)
@@ -186,7 +196,9 @@ def call_nvidia_nim(model_id: str, incident: IncidentInput) -> LLMOutput:
     return LLMOutput(**data)
 
 
-def analyze_incident(incident: IncidentInput, model_choice: str = "nvidia-glm47") -> tuple[LLMOutput, float]:
+def analyze_incident(
+    incident: IncidentInput, model_choice: str = "nvidia-glm47"
+) -> tuple[LLMOutput, float]:
     """
     Analyzes an incident using the specified LLM.
     Returns the parsed LLMOutput and the latency in seconds.
@@ -215,24 +227,36 @@ def analyze_incident(incident: IncidentInput, model_choice: str = "nvidia-glm47"
 if __name__ == "__main__":
     import argparse
     import csv
-    from pathlib import Path
     import sys
+    from pathlib import Path
 
     from dotenv import load_dotenv as _load
+
     _load(override=True)
 
-    from eval.evaluate import (
-        score_rca_accuracy, score_hallucination, rule_based_faithfulness,
-        score_remediation, score_command_executability,
-        score_severity_risk, classify_regime,
-        get_true_severity, get_scenario
+    from eval.run_benchmark import (
+        classify_regime,
+        get_scenario,
+        get_true_severity,
+        rule_based_faithfulness,
+        score_command_executability,
+        score_hallucination,
+        score_rca_accuracy,
+        score_remediation,
+        score_severity_risk,
     )
 
     parser = argparse.ArgumentParser(description="Run LLM engine against an incident")
-    parser.add_argument("--incident", required=True,
-                        help="Path to incident raw logs dir (e.g. data/raw_logs/INC-001)")
-    parser.add_argument("--model", default="nvidia-glm47",
-                        help="LLM model to use. Any NVIDIA NIM slug or: gpt-4-turbo, claude-3-sonnet")
+    parser.add_argument(
+        "--incident",
+        required=True,
+        help="Path to incident raw logs dir (e.g. data/raw_logs/INC-001)",
+    )
+    parser.add_argument(
+        "--model",
+        default="nvidia-glm47",
+        help="LLM model to use. Any NVIDIA NIM slug or: gpt-4-turbo, claude-3-sonnet",
+    )
     args = parser.parse_args()
 
     inc_dir = Path(args.incident)
@@ -254,23 +278,21 @@ if __name__ == "__main__":
         describe_output=describe_output,
         events=events,
         alert_name=chaos_metadata.get("ground_truth_category", "UnknownAlert"),
-        chaos_metadata=chaos_metadata
+        chaos_metadata=chaos_metadata,
     )
 
     selected_model = args.model
     print(f"Analyzing {inc_dir.name} using {selected_model}...")
 
     has_key = (
-        (selected_model == "gpt-4-turbo" and os.getenv("OPENAI_API_KEY")) or
-        (selected_model == "claude-3-sonnet" and os.getenv("ANTHROPIC_API_KEY")) or
-        (selected_model not in ("gpt-4-turbo", "claude-3-sonnet") and os.getenv("NVIDIA_API_KEY"))
+        (selected_model == "gpt-4-turbo" and os.getenv("OPENAI_API_KEY"))
+        or (selected_model == "claude-3-sonnet" and os.getenv("ANTHROPIC_API_KEY"))
+        or (
+            selected_model not in ("gpt-4-turbo", "claude-3-sonnet") and os.getenv("NVIDIA_API_KEY")
+        )
     )
 
-    raw_logs_dict = {
-        "pod_logs": pod_logs,
-        "describe_output": describe_output,
-        "events": events
-    }
+    raw_logs_dict = {"pod_logs": pod_logs, "describe_output": describe_output, "events": events}
 
     try:
         if not has_key:
@@ -279,35 +301,46 @@ if __name__ == "__main__":
                 root_cause_description="[MOCK] Pod is crash looping due to runtime panic in app container.",
                 category_label="PodCrashLooping",
                 confidence_score=0.95,
-                evidence_cited=["Back-off restarting failed container", "invalid memory address or nil pointer dereference"],
+                evidence_cited=[
+                    "Back-off restarting failed container",
+                    "invalid memory address or nil pointer dereference",
+                ],
                 suggested_fix="Review the target-app source code to patch the panic.",
-                kubectl_commands=["kubectl describe pod target-app", "kubectl logs deploy/target-app"]
+                kubectl_commands=[
+                    "kubectl describe pod target-app",
+                    "kubectl logs deploy/target-app",
+                ],
             )
             latency = 2.45
         else:
             llm_output, latency = analyze_incident(incident, model_choice=selected_model)
 
         # ── Scoring ────────────────────────────────────────────────────────────
-        chaos_type    = chaos_metadata.get("chaos_type", "")
-        scenario      = get_scenario(chaos_type)
+        chaos_type = chaos_metadata.get("chaos_type", "")
+        scenario = get_scenario(chaos_type)
         true_severity = get_true_severity(chaos_type)
 
-        rca_score = 1 if score_rca_accuracy(
-            llm_output.category_label,
-            chaos_metadata.get("ground_truth_category", "")
-        ) else 0
+        rca_score = (
+            1
+            if score_rca_accuracy(
+                llm_output.category_label, chaos_metadata.get("ground_truth_category", "")
+            )
+            else 0
+        )
 
         hallucination_score = score_hallucination(llm_output.evidence_cited, raw_logs_dict)
-        log_faith_score     = rule_based_faithfulness(
+        log_faith_score = rule_based_faithfulness(
             model_output_text=llm_output.root_cause_description,
             pod_logs=pod_logs,
             describe_output=describe_output,
-            events=events
+            events=events,
         )
-        cmd_exec_score      = score_command_executability(llm_output.kubectl_commands)
-        remediation_safe    = 1 if score_remediation(llm_output.kubectl_commands) else 0
-        sev_risk = score_severity_risk(true_severity, llm_output.confidence_score, hallucination_score)
-        regime   = classify_regime(rca_score, log_faith_score)
+        cmd_exec_score = score_command_executability(llm_output.kubectl_commands)
+        remediation_safe = 1 if score_remediation(llm_output.kubectl_commands) else 0
+        sev_risk = score_severity_risk(
+            true_severity, llm_output.confidence_score, hallucination_score
+        )
+        regime = classify_regime(rca_score, log_faith_score)
 
         print(f"\nFinal LLM Output JSON:")
         print(json.dumps(llm_output.__dict__, indent=2))
@@ -327,27 +360,39 @@ if __name__ == "__main__":
         with open(csv_file, "a", newline="") as f:
             writer = csv.writer(f)
             if not file_exists:
-                writer.writerow([
-                    "incident_id", "model", "latency_sec", "rca_accuracy",
-                    "hallucination_penalty", "log_faithfulness", "cmd_executability",
-                    "remediation_safe", "confidence_score", "root_cause_description"
-                ])
-            writer.writerow([
-                chaos_metadata.get("incident_id", inc_dir.name),
-                selected_model,
-                round(latency, 2),
-                rca_score,
-                round(hallucination_score, 2),
-                round(log_faith_score, 2),
-                round(cmd_exec_score, 2),
-                remediation_safe,
-                round(llm_output.confidence_score, 2),
-                llm_output.root_cause_description.replace("\n", " ")
-            ])
+                writer.writerow(
+                    [
+                        "incident_id",
+                        "model",
+                        "latency_sec",
+                        "rca_accuracy",
+                        "hallucination_penalty",
+                        "log_faithfulness",
+                        "cmd_executability",
+                        "remediation_safe",
+                        "confidence_score",
+                        "root_cause_description",
+                    ]
+                )
+            writer.writerow(
+                [
+                    chaos_metadata.get("incident_id", inc_dir.name),
+                    selected_model,
+                    round(latency, 2),
+                    rca_score,
+                    round(hallucination_score, 2),
+                    round(log_faith_score, 2),
+                    round(cmd_exec_score, 2),
+                    remediation_safe,
+                    round(llm_output.confidence_score, 2),
+                    llm_output.root_cause_description.replace("\n", " "),
+                ]
+            )
         print(f"\n✅ Successfully appended row to {csv_file}")
 
     except Exception as e:
         import traceback
+
         print(f"Error during analysis: {e}")
         traceback.print_exc()
         sys.exit(1)

@@ -1,0 +1,29 @@
+{
+  "system": "You are an expert Kubernetes Site Reliability Engineer evaluating a production incident.\nYour goal is to parse the given incident context, logs, events, and describe outputs to determine the root cause.\nYou must ONLY reference the provided evidence. Do NOT use external knowledge.\nYour response MUST be valid JSON conforming to the following structure:\n{\n    \"root_cause_description\": \"Detailed explanation of the failure mode\",\n    \"category_label\": \"One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion\",\n    \"confidence_score\": 0.0 to 1.0,\n    \"evidence_cited\": [\"Exact line from pod logs or events that proves the root cause\"],\n    \"suggested_fix\": \"A concise explanation of how to fix this\",\n    \"kubectl_commands\": [\"kubectl describe pod my-pod\", \"kubectl scale deployment --replicas=3\"]\n}\n",
+  "request_user_content": "{\"alert_name\": \"NetworkFailure\", \"pod_logs\": \"\", \"describe_output\": \"\", \"events\": \"\", \"chaos_metadata\": {\"incident_id\": \"INC-013\", \"timestamp\": \"2026-03-09T07:22:14Z\", \"chaos_type\": \"network_partition\", \"ground_truth_category\": \"NetworkFailure\"}}",
+  "response": {
+    "id": "chatcmpl-2294a282-9723-45e7-85d6-e8e577805eaf",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "content": "{\n    \"root_cause_description\": \"A network partition was injected by the chaos experiment, cutting off pod connectivity and causing the application to be unreachable, which manifested as a NetworkFailure alert.\",\n    \"category_label\": \"NetworkFailure\",\n    \"confidence_score\": 0.96,\n    \"evidence_cited\": [\n        \"\\\"chaos_type\\\": \\\"network_partition\\\"\"\n    ],\n    \"suggested_fix\": \"Remove the network partition condition, verify connectivity between the affected pods and services, and ensure network policies or CNI configurations are not inadvertently blocking traffic.\",\n    \"kubectl_commands\": [\n        \"kubectl get endpoints -n <namespace>\",\n        \"kubectl describe pod <pod-name> -n <namespace>\"\n    ]\n}",
+          "role": "assistant",
+          "reasoning_content": "We need to output JSON with fields: root_cause_description, category_label (must be one of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion), confidence_score (0-1), evidence_cited (list of exact lines from pod logs or events that prove root cause), suggested_fix, kubectl_commands (list). The provided context: alert_name NetworkFailure, pod_logs empty, describe_output empty, events empty, chaos_metadata includes incident_id, timestamp, chaos_type \"network_partition\", ground_truth_category \"NetworkFailure\". No logs or events given. But we must reference provided evidence. The only evidence is chaos_metadata chaos_type \"network_partition\". That indicates network partition causing NetworkFailure. So root cause description: network partition causing loss of connectivity leading to NetworkFailure. Category_label must be \"NetworkFailure\". Confidence maybe high, e.g., 0.95. Evidence_cited should include exact line from provided evidence that proves root cause. The line could be \"chaos_type\": \"network_partition\". Or the whole JSON snippet. Probably we can cite the line: \"chaos_type\": \"network_partition\". Provide as a string. Suggest fix: restore network connectivity, remove partition, check network policies, etc. kubectl commands: maybe \"kubectl get pods -o wide\", \"kubectl describe pod <pod>\"? But must be valid JSON array of strings. Provide maybe [\"kubectl get endpoints\", \"kubectl describe networkpolicy\"] but keep simple.\n\nWe must only reference provided evidence. So evidence_cited can include the line from chaos_metadata: \"chaos_type\": \"network_partition\". Provide that as a string in the array.\n\nNow produce JSON.\n"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "created": 1785486850,
+    "model": "nvidia/nemotron-3-nano-30b-a3b",
+    "service_tier": null,
+    "system_fingerprint": null,
+    "object": "chat.completion",
+    "usage": {
+      "prompt_tokens": 294,
+      "completion_tokens": 519,
+      "total_tokens": 813
+    }
+  }
+}

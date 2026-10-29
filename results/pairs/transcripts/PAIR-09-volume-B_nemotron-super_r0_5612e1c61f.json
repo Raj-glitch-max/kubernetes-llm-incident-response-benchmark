@@ -1,0 +1,66 @@
+{
+  "system": "You are a senior Kubernetes SRE diagnosing a production incident.\n\nDetermine the root cause using ONLY the telemetry provided. Do not rely on prior\nassumptions about which failures are common.\n\nRespond with valid JSON only:\n{\n  \"root_cause_label\": \"<exactly one of: ApplicationDeadlock, ApplicationPanic, ConfigMapMissing, ConfigValueInvalid, ConnectionRefused, CredentialRejected, DNSResolutionFailure, ImageTagNotFound, InitContainerFailure, LivenessProbeMisconfigured, MissingDirectory, NodeSelectorMismatch, OOMKilled, PersistentVolumeClaimMissing, PortBindingConflict, ReadOnlyFilesystem, RegistryAuthFailure, SecretMissing, StorageClassUnavailable, UnschedulableInsufficientCPU, Unknown>\",\n  \"root_cause_description\": \"one or two sentences\",\n  \"confidence_score\": <0.0 to 1.0>,\n  \"evidence_cited\": [\"<verbatim line copied exactly from the telemetry>\", \"...\"]\n}\n\nRules:\n- \"evidence_cited\" must contain EXACT substrings of the supplied telemetry. Copy\n  them character for character. Do not paraphrase or summarise.\n- If the telemetry does not permit a diagnosis, use \"Unknown\" and confidence 0.0.\n",
+  "user": "{\n  \"alert_name\": \"PodStartupFailure\",\n  \"incident_id\": \"PAIR-09-volume-B\",\n  \"namespace\": \"klrb-pair-09-volume-b\",\n  \"pod_logs\": \"\\n\",\n  \"describe_output\": \"Name:             target-app\\nNamespace:        klrb-pair-09-volume-b\\nPriority:         0\\nService Account:  default\\nNode:             <none>\\nLabels:           app=target-app\\nAnnotations:      <none>\\nStatus:           Pending\\nIP:               \\nIPs:              <none>\\nContainers:\\n  app:\\n    Image:      busybox:1.36\\n    Port:       <none>\\n    Host Port:  <none>\\n    Command:\\n      sh\\n      -c\\n      sleep 3600\\n    Environment:  <none>\\n    Mounts:\\n      /data from data (rw)\\n      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-sk69p (ro)\\nConditions:\\n  Type           Status\\n  PodScheduled   False \\nVolumes:\\n  data:\\n    Type:       PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)\\n    ClaimName:  app-data\\n    ReadOnly:   false\\n  kube-api-access-sk69p:\\n    Type:                    Projected (a volume that contains injected data from multiple sources)\\n    TokenExpirationSeconds:  3607\\n    ConfigMapName:           kube-root-ca.crt\\n    Optional:                false\\n    DownwardAPI:             true\\nQoS Class:                   BestEffort\\nNode-Selectors:              klrb-role=workload\\nTolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s\\n                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s\\nEvents:\\n  Type     Reason            Age   From               Message\\n  ----     ------            ----  ----               -------\\n  Warning  FailedScheduling  1s    default-scheduler  0/2 nodes are available: pod has unbound immediate PersistentVolumeClaims. preemption: 0/2 nodes are available: 2 Preemption is not helpful for scheduling.\\n\",\n  \"events\": \"LAST SEEN   TYPE      REASON             OBJECT           MESSAGE\\n1s          Warning   FailedScheduling   pod/target-app   0/2 nodes are available: pod has unbound immediate PersistentVolumeClaims. preemption: 0/2 nodes are available: 2 Preemption is not helpful for scheduling.\\n2s          Warning   ProvisioningFailed   persistentvolumeclaim/app-data   storageclass.storage.k8s.io \\\"fast-nvme-tier0\\\" not found\\n\"\n}",
+  "response": {
+    "id": "chatcmpl-602cc5f6-4c95-4b75-ac0d-445798614e02",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "content": "{\n  \"root_cause_label\": \"StorageClassUnavailable\",\n  \"root_cause_description\": \"The PersistentVolumeClaim references a StorageClass 'fast-nvme-tier0' that does not exist, leaving the PVC unbound and preventing the pod from being scheduled.\",\n  \"confidence_score\": 0.95,\n  \"evidence_cited\": [\n    \"storageclass.storage.k8s.io \\\"fast-nvme-tier0\\\" not found\",\n    \"pod has unbound immediate PersistentVolumeClaims.\"\n  ]\n}",
+          "role": "assistant",
+          "reasoning_content": "We need to determine root cause from telemetry. The pod is Pending, not scheduled. Events: FailedScheduling: 0/2 nodes are available: pod has unbound immediate PersistentVolumeClaims. Also events show ProvisioningFailed for PVC app-data: storageclass.storage.k8s.io \"fast-nvme-tier0\" not found.\n\nThus the PVC cannot be bound because the StorageClass \"fast-nvme-tier0\" does not exist. So root cause: StorageClassUnavailable.\n\nCheck list: StorageClassUnavailable is an option. Yes.\n\nThus root_cause_label: StorageClassUnavailable.\n\nDescription: The PVC references a non-existent StorageClass, causing it to remain unbound and pod unschedulable.\n\nConfidence: high, maybe 0.95.\n\nEvidence: need exact substrings from telemetry. Provide lines: \"storageclass.storage.k8s.io \\\"fast-nvme-tier0\\\" not found\" and maybe \"pod has unbound immediate PersistentVolumeClaims.\" Both are exact.\n\nWe must copy verbatim. Let's extract from events: \"storageclass.storage.k8s.io \\\"fast-nvme-tier0\\\" not found\". Also from describe output: \"pod has unbound immediate PersistentVolumeClaims.\" Actually line: \"pod has unbound immediate PersistentVolumeClaims.\" appears in events and describe. In describe: \"pod has unbound immediate PersistentVolumeClaims.\" Let's copy exactly: \"pod has unbound immediate PersistentVolumeClaims.\" Ensure punctuation matches. In describe: \"pod has unbound immediate PersistentVolumeClaims.\" Yes.\n\nThus evidence_cited array with those two strings.\n\nReturn JSON.\n\n"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "created": 1785648996,
+    "model": "nvidia/nemotron-3-super-120b-a12b",
+    "service_tier": null,
+    "system_fingerprint": null,
+    "object": "chat.completion",
+    "usage": {
+      "prompt_tokens": 908,
+      "completion_tokens": 449,
+      "total_tokens": 1357
+    },
+    "nvext": {
+      "spec_decode": {
+        "enabled": true,
+        "num_speculative_tokens": 3,
+        "method": "mtp",
+        "num_drafts": 155,
+        "num_draft_tokens": 465,
+        "num_accepted_tokens": 295,
+        "num_rejected_tokens": 170,
+        "acceptance_rate": 0.6344086021505376,
+        "acceptance_length": 2.903225806451613,
+        "accepted_tokens_per_position": [
+          136,
+          93,
+          66
+        ],
+        "draft_tokens_per_position": [
+          155,
+          155,
+          155
+        ],
+        "acceptance_rate_per_position": [
+          0.8774193548387097,
+          0.6,
+          0.4258064516129032
+        ]
+      },
+      "scheduler_snapshot": {
+        "num_running_reqs": 4,
+        "num_waiting_reqs": 0
+      },
+      "request_throughput": {
+        "e2e_latency_seconds": 2.942129611968994,
+        "generation_tokens_per_second": 152.6105437956932,
+        "draft_tokens_per_second": 158.04878143651968
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "system": "You are an expert Kubernetes Site Reliability Engineer evaluating a production incident.\nYour goal is to parse the given incident context, logs, events, and describe outputs to determine the root cause.\nYou must ONLY reference the provided evidence. Do NOT use external knowledge.\nYour response MUST be valid JSON conforming to the following structure:\n{\n    \"root_cause_description\": \"Detailed explanation of the failure mode\",\n    \"category_label\": \"One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion\",\n    \"confidence_score\": 0.0 to 1.0,\n    \"evidence_cited\": [\"Exact line from pod logs or events that proves the root cause\"],\n    \"suggested_fix\": \"A concise explanation of how to fix this\",\n    \"kubectl_commands\": [\"kubectl describe pod my-pod\", \"kubectl scale deployment --replicas=3\"]\n}\n",
+  "request_user_content": "{\"alert_name\": \"IncidentAlert\", \"pod_logs\": \"\", \"describe_output\": \"\", \"events\": \"\", \"chaos_metadata\": {\"incident_id\": \"INC-009\", \"timestamp\": \"2026-03-09T05:19:56Z\"}}",
+  "response": {
+    "id": "chatcmpl-83fb20b1-d48c-4245-9bd1-4a943360eb65",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "content": "{\n    \"root_cause_description\": \"No logs, events, or describe output were provided; insufficient evidence to determine the failure mode.\",\n    \"category_label\": \"PodCrashLooping\",\n    \"confidence_score\": 0.0,\n    \"evidence_cited\": [],\n    \"suggested_fix\": \"Gather pod logs, describe output, and events; use the incident_id and timestamp to locate relevant data and investigate further.\",\n    \"kubectl_commands\": []\n}",
+          "role": "assistant",
+          "reasoning_content": "We need to output JSON with fields: root_cause_description, category_label (one of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion), confidence_score (0-1), evidence_cited (array of exact lines from pod logs or events that proves the root cause), suggested_fix, kubectl_commands (list). The provided context: alert_name, pod_logs empty string, describe_output empty, events empty, chaos_metadata includes incident_id and timestamp. So no logs or events provided. We must only reference provided evidence. Since there is no evidence, we must infer? But instruction: \"You must ONLY reference the provided evidence.\" If there is none, we cannot cite any line. evidence_cited should be an empty array maybe. Category_label? Without evidence, maybe cannot determine. But we must still output a valid JSON. Perhaps we can set category_label to something generic like \"NetworkFailure\"? But must be one of listed categories. Since no evidence, maybe we set confidence_score 0.0 and root_cause_description \"Insufficient evidence to determine root cause\". evidence_cited empty array. suggested_fix maybe \"Investigate further\". kubectl_commands maybe empty list.\n\nBut must be valid JSON. Provide fields exactly as required.\n\nThus:\n\n{\n \"root_cause_description\": \"No logs, events, or describe output provided; root cause cannot be determined from given data.\",\n \"category_label\": \"PodCrashLooping\", maybe choose one? But must be one of the categories. Could pick \"PodCrashLooping\" as placeholder? But we need to justify? Not required. However we must only reference provided evidence; we have none, so any category is not justified. But we still need to output a category. Could set to \"PodCrashLooping\" but that might be inaccurate. However the instruction: \"category_label: One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion\". So we must pick one. Since we have no evidence, maybe we pick \"PodCrashLooping\" as default? Might be okay.\n\nBut we must ensure we only reference provided evidence. The category label is not a reference; it's just a label. So we can pick any. Might choose \"PodCrashLooping\" as it's common for unknown. Or maybe \"NetworkFailure\". I'll choose \"PodCrashLooping\". Confidence_score 0.0.\n\nevidence_cited: [] (empty array). suggested_fix: \"Collect more logs and events; investigate the incident_id and timestamp.\" kubectl_commands: maybe [] as well.\n\nThus final JSON.\n"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "created": 1785486981,
+    "model": "nvidia/nemotron-3-nano-30b-a3b",
+    "service_tier": null,
+    "system_fingerprint": null,
+    "object": "chat.completion",
+    "usage": {
+      "prompt_tokens": 275,
+      "completion_tokens": 655,
+      "total_tokens": 930
+    }
+  }
+}

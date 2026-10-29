@@ -1,0 +1,10 @@
+===== previous container instance =====
+checkout-api starting
+connecting to inventory service
+Connecting to inventory-svc.klrb-pair-05-network-b.svc.cluster.local:8080 (10.96.15.177:8080)
+wget: can't connect to remote host (10.96.15.177): Connection refused
+exit code: 1
+
+===== current container instance =====
+checkout-api starting
+connecting to inventory service

@@ -26,29 +26,40 @@ Usage:
 Results are written to:
   data/ablation_results.csv
 """
+
 import argparse
 import csv
 import json
+import sys
 import time
 from pathlib import Path
 
-import sys
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from ai.incident_schema import IncidentInput, LLMOutput
-from ai.llm_engine import analyze_incident, NVIDIA_MODELS
-from eval.evaluate import (
-    rule_based_faithfulness, score_rca_accuracy, score_severity_risk,
-    classify_regime, get_true_severity
+from ai.llm_engine import NVIDIA_MODELS, analyze_incident
+from eval.run_benchmark import (
+    classify_regime,
+    get_true_severity,
+    rule_based_faithfulness,
+    score_rca_accuracy,
+    score_severity_risk,
 )
 
 LOGS_DIR = Path("data/incidents")
-OUT_CSV  = Path("data/ablation_results.csv")
+OUT_CSV = Path("data/ablation_results.csv")
 
 ABLATION_FIELDS = [
-    "incident_id", "model", "condition", "latency_sec",
-    "rca_accuracy", "log_faithfulness", "confidence_score",
-    "regime", "category_label", "root_cause_description"
+    "incident_id",
+    "model",
+    "condition",
+    "latency_sec",
+    "rca_accuracy",
+    "log_faithfulness",
+    "confidence_score",
+    "regime",
+    "category_label",
+    "root_cause_description",
 ]
 
 CONDITIONS = {
@@ -68,10 +79,10 @@ def load_raw_incident(incident_id: str) -> dict:
     inc_dir = LOGS_DIR / incident_id
     data = {}
     for key, fname in [
-        ("pod_logs",       "pod_logs.txt"),
-        ("describe_output","describe_output.txt"),
-        ("events",         "events.txt"),
-        ("metadata",       "metadata.json"),
+        ("pod_logs", "pod_logs.txt"),
+        ("describe_output", "describe_output.txt"),
+        ("events", "events.txt"),
+        ("metadata", "metadata.json"),
     ]:
         p = inc_dir / fname
         if p.exists():
@@ -92,21 +103,21 @@ def build_incident_for_condition(raw: dict, condition: str, strict: bool = False
     chaos_metadata so the LLM cannot read the category label from metadata.
     This enables the causal comparison between label-leaked vs label-sanitized D.
     """
-    meta     = raw.get("metadata", {})
+    meta = raw.get("metadata", {})
     pod_logs = raw.get("pod_logs", "")
     describe = raw.get("describe_output", "")
-    events   = raw.get("events", "")
+    events = raw.get("events", "")
 
     # Normalise condition key
     cond_key = condition.upper().replace("-STRICT", "")
 
-    if cond_key == "A":   # Full
+    if cond_key == "A":  # Full
         pl, dsc, evt = pod_logs, describe, events
-    elif cond_key == "B": # Structural (no pod_logs)
+    elif cond_key == "B":  # Structural (no pod_logs)
         pl, dsc, evt = "", describe, events
-    elif cond_key == "C": # Logs only
+    elif cond_key == "C":  # Logs only
         pl, dsc, evt = pod_logs, "", ""
-    elif cond_key == "D": # Metadata only (all telemetry blanked)
+    elif cond_key == "D":  # Metadata only (all telemetry blanked)
         pl, dsc, evt = "", "", ""
     else:
         raise ValueError(f"Unknown condition: {condition}")
@@ -120,28 +131,37 @@ def build_incident_for_condition(raw: dict, condition: str, strict: bool = False
         print(f"     [strict] chaos_metadata fields after stripping: {list(effective_meta.keys())}")
 
     # alert_name: in strict-D strip the ground_truth_category hint from alert_name too
-    alert = "UnknownAlert" if (strict and cond_key == "D") else meta.get("ground_truth_category", "UnknownAlert")
+    alert = (
+        "UnknownAlert"
+        if (strict and cond_key == "D")
+        else meta.get("ground_truth_category", "UnknownAlert")
+    )
 
     return IncidentInput(
         pod_logs=pl,
         describe_output=dsc,
         events=evt,
         alert_name=alert,
-        chaos_metadata=effective_meta
+        chaos_metadata=effective_meta,
     )
 
 
-def run_ablation_for_incident(incident_id: str, model: str, dry_run: bool = False,
-                               condition_filter: str = None, strict: bool = False):
+def run_ablation_for_incident(
+    incident_id: str,
+    model: str,
+    dry_run: bool = False,
+    condition_filter: str = None,
+    strict: bool = False,
+):
     """Run 4 conditions for a given incident + model pair.
 
     strict=True: runs Condition D with label fields stripped (D-strict).
     Results are labelled as 'D-strict' in the output so they can be
     compared against regular 'D' rows in the CSV.
     """
-    raw    = load_raw_incident(incident_id)
-    meta   = raw.get("metadata", {})
-    chaos_type   = meta.get("chaos_type", "")
+    raw = load_raw_incident(incident_id)
+    meta = raw.get("metadata", {})
+    chaos_type = meta.get("chaos_type", "")
     ground_truth = meta.get("ground_truth_category", "")
     true_severity = get_true_severity(chaos_type)
 
@@ -170,35 +190,37 @@ def run_ablation_for_incident(incident_id: str, model: str, dry_run: bool = Fals
                 confidence_score=0.90,
                 evidence_cited=[],
                 suggested_fix="N/A",
-                kubectl_commands=[]
+                kubectl_commands=[],
             )
             latency = 0.0
         else:
             result, latency = analyze_incident(incident, model_choice=model)
 
-        rca_acc  = 1 if score_rca_accuracy(result.category_label, ground_truth) else 0
-        faith    = rule_based_faithfulness(
+        rca_acc = 1 if score_rca_accuracy(result.category_label, ground_truth) else 0
+        faith = rule_based_faithfulness(
             model_output_text=result.root_cause_description,
             pod_logs=raw.get("pod_logs", ""),
             describe_output=raw.get("describe_output", ""),
-            events=raw.get("events", "")
+            events=raw.get("events", ""),
         )
-        regime   = classify_regime(rca_acc, faith)
+        regime = classify_regime(rca_acc, faith)
 
         row = {
-            "incident_id":        incident_id,
-            "model":              model,
-            "condition":          cond,
-            "latency_sec":        round(latency, 2),
-            "rca_accuracy":       rca_acc,
-            "log_faithfulness":   round(faith, 3),
-            "confidence_score":   round(result.confidence_score, 2),
-            "regime":             regime,
-            "category_label":     result.category_label,
+            "incident_id": incident_id,
+            "model": model,
+            "condition": cond,
+            "latency_sec": round(latency, 2),
+            "rca_accuracy": rca_acc,
+            "log_faithfulness": round(faith, 3),
+            "confidence_score": round(result.confidence_score, 2),
+            "regime": regime,
+            "category_label": result.category_label,
             "root_cause_description": result.root_cause_description[:120].replace("\n", " "),
         }
         results.append(row)
-        print(f"     RCA={rca_acc}  faith={faith:.1f}  conf={result.confidence_score:.2f}  regime={regime}")
+        print(
+            f"     RCA={rca_acc}  faith={faith:.1f}  conf={result.confidence_score:.2f}  regime={regime}"
+        )
 
     return results
 
@@ -217,6 +239,7 @@ def write_results(rows: list, strict: bool = False):
 def summarise_ablation(rows: list):
     """Print a 4-condition accuracy table for each (incident, model)."""
     from collections import defaultdict
+
     by_pair = defaultdict(dict)  # (incident, model) → {condition: rca}
     for r in rows:
         key = (r["incident_id"], r["model"])
@@ -232,7 +255,9 @@ def summarise_ablation(rows: list):
         accs = [conds.get(c, (None, None))[0] for c in "ABCD"]
         # If accuracy drops when telemetry removed → model uses telemetry
         # If accuracy stable across all 4 → model guesses from prior
-        verdict = "PRIOR" if accs.count(1) == 4 else ("GROUNDED" if accs[0] != accs[-1] else "MIXED")
+        verdict = (
+            "PRIOR" if accs.count(1) == 4 else ("GROUNDED" if accs[0] != accs[-1] else "MIXED")
+        )
         acc_str = "  ".join(str(a) if a is not None else "?" for a in accs)
         print(f"  {inc:8} {model:35} | {acc_str} | {verdict}")
 
@@ -241,39 +266,42 @@ def summarise_ablation(rows: list):
 
 def main():
     import os
+
     from dotenv import load_dotenv
+
     load_dotenv(override=True)
 
-    parser = argparse.ArgumentParser(
-        description="Keyword-controlled ablation experiment"
+    parser = argparse.ArgumentParser(description="Keyword-controlled ablation experiment")
+    parser.add_argument("--incident", default=None, help="Incident ID (e.g. INC-002)")
+    parser.add_argument(
+        "--condition",
+        default=None,
+        help="Condition (A, B, C, D, D-strict). If provided, only this one runs.",
     )
-    parser.add_argument("--incident", default=None,
-                        help="Incident ID (e.g. INC-002)")
-    parser.add_argument("--condition", default=None,
-                        help="Condition (A, B, C, D, D-strict). If provided, only this one runs.")
-    parser.add_argument("--model", default=None,
-                        help="Model alias or NVIDIA NIM slug")
-    parser.add_argument("--all", action="store_true",
-                        help="Run all incidents × models")
-    parser.add_argument("--dry-run", action="store_true",
-                        help="Skip API calls, simulate responses")
-    parser.add_argument("--strict", action="store_true",
-                        help="Strip label-leak fields (chaos_type, ground_truth_category) from "
-                             "chaos_metadata in Condition D. Results written to ablation_results_strict.csv.")
+    parser.add_argument("--model", default=None, help="Model alias or NVIDIA NIM slug")
+    parser.add_argument("--all", action="store_true", help="Run all incidents × models")
+    parser.add_argument("--dry-run", action="store_true", help="Skip API calls, simulate responses")
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="Strip label-leak fields (chaos_type, ground_truth_category) from "
+        "chaos_metadata in Condition D. Results written to ablation_results_strict.csv.",
+    )
     args = parser.parse_args()
 
     os.environ.setdefault("PYTHONPATH", str(Path(__file__).parent.parent))
 
     if args.all:
-        incidents = [d.name for d in LOGS_DIR.iterdir()
-                     if d.is_dir() and d.name.startswith("INC-")]
-        models    = ["nvidia-mistral", "nvidia-llama", "nvidia-glm47"]
+        incidents = [d.name for d in LOGS_DIR.iterdir() if d.is_dir() and d.name.startswith("INC-")]
+        models = ["nvidia-mistral", "nvidia-llama", "nvidia-glm47"]
     else:
         incidents = [args.incident] if args.incident else ["INC-002"]
-        models    = [args.model] if args.model else ["nvidia-mistral"]
+        models = [args.model] if args.model else ["nvidia-mistral"]
 
     if args.strict:
-        print("\n⚠️  STRICT MODE: Condition D will have chaos_type + ground_truth_category stripped")
+        print(
+            "\n⚠️  STRICT MODE: Condition D will have chaos_type + ground_truth_category stripped"
+        )
         print("   Results → data/ablation_results_strict.csv\n")
 
     all_rows = []
@@ -284,10 +312,11 @@ def main():
             print(f"{'='*56}")
             try:
                 rows = run_ablation_for_incident(
-                    incident_id, model,
+                    incident_id,
+                    model,
                     dry_run=args.dry_run,
                     condition_filter=args.condition,
-                    strict=args.strict
+                    strict=args.strict,
                 )
                 all_rows.extend(rows)
             except Exception as e:

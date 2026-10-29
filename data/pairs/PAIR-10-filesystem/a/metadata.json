@@ -1,0 +1,7 @@
+{
+  "incident_id": "PAIR-10-filesystem-A",
+  "timestamp": "2026-08-01T19:50:05Z",
+  "alert_name": "PodCrashLooping",
+  "namespace": "klrb-pair-10-filesystem-a",
+  "cluster": "kind v1.31.2 (2 nodes)"
+}

@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/app/main.py", line 3, in <module>
+    open('/var/log/audit/events.log','w').write('boot\n')
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/log/audit/events.log'
+audit logger starting
+opening audit sink

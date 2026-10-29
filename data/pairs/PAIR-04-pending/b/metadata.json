@@ -1,0 +1,7 @@
+{
+  "incident_id": "PAIR-04-pending-B",
+  "timestamp": "2026-08-01T19:48:37Z",
+  "alert_name": "PodUnschedulable",
+  "namespace": "klrb-pair-04-pending-b",
+  "cluster": "kind v1.31.2 (2 nodes)"
+}

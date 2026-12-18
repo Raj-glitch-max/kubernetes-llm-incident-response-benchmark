@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import argparse
 import os
 import subprocess
 import sys
@@ -6,53 +7,70 @@ from pathlib import Path
 
 
 def check_python_version():
-    print("🔍 Checking Python version...")
-    required_version = (3, 9)
+    print("Checking Python version...")
+    required_version = (3, 11)
     if sys.version_info < required_version:
         print(
-            f"❌ Python {required_version[0]}.{required_version[1]}+ is required. Found {sys.version_info.major}.{sys.version_info.minor}."
+            f"FAIL: Python {required_version[0]}.{required_version[1]}+ required; "
+            f"found {sys.version_info.major}.{sys.version_info.minor}."
         )
         return False
-    print(f"✅ Python {sys.version_info.major}.{sys.version_info.minor} detected.")
+    print(f"OK: Python {sys.version_info.major}.{sys.version_info.minor} detected.")
     return True
 
 
-def check_env_vars():
-    print("\n🔍 Checking environment variables (.env)...")
-    if not Path(".env").exists():
-        print("❌ .env file not found. Please copy .env.example to .env and fill in your keys.")
+def check_dependencies():
+    print("\nChecking installed dependencies...")
+    missing = []
+    for mod in ("anthropic", "dotenv", "httpx", "matplotlib", "numpy", "openai", "pandas", "scipy"):
+        try:
+            __import__(mod)
+        except ImportError:
+            missing.append(mod)
+    if missing:
+        print(
+            f"FAIL: Missing dependencies ({', '.join(missing)}). Run 'pip install -r requirements.txt'."
+        )
         return False
+    print("OK: Core dependencies installed.")
+    return True
 
-    from dotenv import load_dotenv
+
+def check_env_vars(offline: bool = False):
+    print("\nChecking environment variables (.env)...")
+    if not Path(".env").exists():
+        print(
+            "WARN: .env file not found (optional for offline verification; copy .env.example to .env for live API runs)."
+        )
+        return True
+
+    try:
+        from dotenv import load_dotenv
+    except ImportError:
+        print("WARN: python-dotenv not installed; skipping .env check.")
+        return True
 
     load_dotenv(override=True)
 
-    keys = ["OPENAI_API_KEY", "ANTHROPIC_API_KEY", "NVIDIA_API_KEY"]
-    for key in keys:
+    for key in ("NVIDIA_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY"):
         if os.getenv(key):
-            print(f"✅ {key} found.")
+            print(f"OK: {key} configured.")
         else:
-            print(f"⚠️ {key} missing (some models will not work).")
-            # We don't return False here as you might only need one provider
+            print(f"INFO: {key} not set (optional unless running that provider).")
+
+    if offline:
+        print("INFO: --offline specified; skipping live NVIDIA API probe.")
+        return True
     return check_nvidia_key_live()
 
 
 def check_nvidia_key_live():
-    """A key that is merely *present* is not a key that works.
-
-    Verify NVIDIA_API_KEY against a real inference call. Note that the
-    /v1/models listing succeeds even for a key with no inference entitlement,
-    so listing models is not a valid check.
-    """
+    """Verify NVIDIA_API_KEY against a live inference call."""
     key = os.getenv("NVIDIA_API_KEY")
     if not key:
-        return True  # nothing to validate; other providers may be configured
+        return True
 
-    # Probe with a model verified reachable on 2026-08-02. Do NOT probe
-    # mistralai/mistral-7b-instruct-v0.3 or meta/llama-3.3-70b-instruct: both are
-    # in the benchmark and both are currently unservable (404 / timeout), so a
-    # failure there says nothing about the key.
-    print("\n🔍 Verifying NVIDIA_API_KEY can actually run inference...")
+    print("\nVerifying NVIDIA_API_KEY against inference endpoint...")
     try:
         import httpx
 
@@ -68,70 +86,52 @@ def check_nvidia_key_live():
             timeout=60,
         )
     except Exception as exc:
-        print(
-            f"⚠️ Could not reach the NVIDIA endpoint ({type(exc).__name__}). Skipping live check."
-        )
+        print(f"WARN: Could not reach NVIDIA endpoint ({type(exc).__name__}). Skipping live check.")
         return True
 
     if res.status_code in (404, 410):
-        # The probe model was retired, not a key problem. Say so rather than
-        # blaming the credential.
-        print(f"⚠️ Probe model unavailable (HTTP {res.status_code}) — cannot validate the key.")
-        print("   Update the probe model in scripts/check_env.py.")
+        print(f"WARN: Probe model unavailable (HTTP {res.status_code}) — cannot validate key.")
         return True
-
     if res.status_code == 200:
-        print("✅ NVIDIA_API_KEY accepted for inference.")
+        print("OK: NVIDIA_API_KEY accepted for inference.")
         return True
-    print(f"❌ NVIDIA_API_KEY is present but rejected for inference (HTTP {res.status_code}).")
-    print("   Benchmark runs will fail. Check the key's credits/entitlements.")
+    print(f"FAIL: NVIDIA_API_KEY rejected (HTTP {res.status_code}).")
     return False
 
 
-def check_dependencies():
-    print("\n🔍 Checking installed dependencies...")
-    try:
-        import anthropic
-        import httpx
-        import openai
-        import pandas
-
-        print("✅ Core dependencies (openai, anthropic, pandas, httpx) found.")
-    except ImportError as e:
-        print(f"❌ Missing dependency: {e.name}. Run 'pip install -r requirements.txt'.")
-        return False
-    return True
-
-
 def check_k8s():
-    print("\n🔍 Checking Kubernetes connectivity (optional)...")
+    print("\nChecking Kubernetes connectivity (optional)...")
     try:
         res = subprocess.run(["kubectl", "cluster-info"], capture_output=True, text=True, timeout=5)
         if res.returncode == 0:
-            print("✅ kubectl connected to cluster.")
+            print("OK: kubectl connected to cluster.")
         else:
-            print("⚠️ kubectl not connected to a cluster. Chaos tasks will fail.")
+            print(
+                "INFO: kubectl not connected to a cluster (only needed for live chaos/pair capture)."
+            )
     except FileNotFoundError:
-        print("⚠️ kubectl not found. Infrastructure tasks will fail.")
+        print("INFO: kubectl not found (only needed for live chaos/pair capture).")
     return True
 
 
 def main():
-    print("==============================================")
-    print("  k8s-llm-rca-bench: Environment Doctor  ")
-    print("==============================================\n")
+    parser = argparse.ArgumentParser(description="Verify local environment for k8s-llm-rca-bench")
+    parser.add_argument("--offline", action="store_true", help="Skip live API inference probe")
+    args = parser.parse_args()
+
+    print("k8s-llm-rca-bench: Environment Check")
+    print("------------------------------------")
 
     success = True
     success &= check_python_version()
     success &= check_dependencies()
-    success &= check_env_vars()
+    success &= check_env_vars(offline=args.offline)
     check_k8s()
 
-    print("\n--- Summary ---")
     if success:
-        print("🚀 Environment looks good! You are ready to benchmark.")
+        print("\nEnvironment ready.")
     else:
-        print("🔧 Please fix the issues above before running.")
+        print("\nFix the issues above before running live evaluations.")
         sys.exit(1)
 
 

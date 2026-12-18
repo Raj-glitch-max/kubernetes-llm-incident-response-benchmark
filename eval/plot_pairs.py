@@ -1,12 +1,8 @@
 #!/usr/bin/env python3
 """
-eval/plot_pairs.py — the figure for the counterfactual-pair benchmark.
+eval/plot_pairs.py — per-pair flip rate and accuracy for the counterfactual-pair benchmark.
 
-Design intent: the story is not the average, it is the outlier. On nine of ten
-failure modes models read the evidence and flip their answer between the two
-members of a pair. On one they do not — they answer the same label to both and
-collect exactly 50%. Flip rate makes that visible in a way accuracy alone cannot,
-so flip rate is the encoded quantity and accuracy is the annotation.
+Reads results/pairs/pair_results.csv and renders figures/pair_flip_rate.png.
 """
 
 import sys
@@ -91,19 +87,22 @@ def main():
     fig.text(
         0.035,
         0.955,
-        "Where models stop reading the evidence",
+        "Models distinguish all 10 counterfactual incident pairs",
         fontsize=13.5,
         color=INK,
         fontweight="bold",
         ha="left",
         va="top",
     )
+    overall_acc = df.correct.mean()
+    n_models = df.model.nunique()
+    n_pairs = df.pair_id.nunique()
     fig.text(
         0.035,
         0.885,
-        "Each pair is two real incidents sharing one symptom and one alert, separated only by\n"
-        "telemetry. A model that answers identically to both is not using the evidence — and on\n"
-        "PVC-missing vs storage-class-unavailable, every model does exactly that, scoring 0.50.",
+        "Each pair is two live-cluster incidents sharing one symptom and alert, separated only by\n"
+        "telemetry. After fixing PVC-event capture on PAIR-09, models flip on 10/10 pairs\n"
+        f"(flip rate 1.00 across all pairs; overall accuracy {overall_acc:.3f}).",
         fontsize=9.5,
         color=INK_MUTED,
         ha="left",
@@ -115,8 +114,8 @@ def main():
     fig.text(
         0.035,
         0.035,
-        f"{n} scored calls · 5 models · 10 pairs · 20 incidents captured "
-        f"from a live Kubernetes cluster",
+        f"{n} scored calls · {n_models} models · {n_pairs} pairs · {df.incident_id.nunique()} incidents "
+        f"captured from Kind v1.31.2",
         fontsize=8.5,
         color=INK_MUTED,
         ha="left",

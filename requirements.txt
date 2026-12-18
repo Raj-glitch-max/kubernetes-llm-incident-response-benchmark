@@ -1,24 +1,14 @@
-# Runtime — required to run the benchmark at all (ai/llm_engine.py imports
-# dotenv, openai, anthropic and httpx at module load; without them the CLI
-# fails on import before it reaches any model).
-python-dotenv==1.2.2
-openai==2.26.0
-anthropic==0.84.0
-httpx==0.28.1
-pandas==3.0.1
-numpy==1.26.4
+# Core runtime & LLM SDKs
+python-dotenv>=1.0.0
+openai>=1.50.0
+anthropic>=0.40.0
+httpx>=0.27.0
 
-# Analysis and figure generation
-matplotlib==3.10.8
-scipy==1.17.1
+# Data analysis, statistics & figure generation
+pandas>=2.2.0
+numpy>=2.0.0
+scipy>=1.13.0
+matplotlib>=3.9.0
 
-# Only needed by eval/mechanistic_proof.py (the distilgpt2 Integrated Gradients
-# probe, reported as inconclusive in paper §5.2). ~2 GB of downloads — skip
-# these if you are not running that script.
-torch==2.10.0
-transformers==5.3.0
-captum==0.8.0
-accelerate==1.13.0
-
-# Tests
-pytest==9.0.2
+# Testing
+pytest>=8.0.0

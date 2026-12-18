@@ -8,7 +8,7 @@ In the "evidence_cited" list, you MUST provide EXACT, VERBATIM substring matches
 Your response MUST be valid JSON conforming to the following structure:
 {
     "root_cause_description": "Detailed explanation of the failure mode",
-    "category_label": "One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion, PodOOMKilled, MemoryPressure",
+    "category_label": "One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion, PodOOMKilled, MemoryPressure, HighCpuUsage, Unknown",
     "confidence_score": 0.0 to 1.0,
     "evidence_cited": ["Exact, verbatim line from pod logs, describe, or events that proves the root cause"],
     "suggested_fix": "A concise explanation of how to fix this",

@@ -4,7 +4,7 @@ You must ONLY reference the provided evidence. Do NOT use external knowledge.
 Your response MUST be valid JSON conforming to the following structure:
 {
     "root_cause_description": "Detailed explanation of the failure mode",
-    "category_label": "One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion",
+    "category_label": "One of: PodCrashLooping, NodeNotReady, NetworkFailure, ResourceExhaustion, PodOOMKilled, MemoryPressure, HighCpuUsage, Unknown",
     "confidence_score": 0.0 to 1.0,
     "evidence_cited": ["Exact line from pod logs or events that proves the root cause"],
     "suggested_fix": "A concise explanation of how to fix this",

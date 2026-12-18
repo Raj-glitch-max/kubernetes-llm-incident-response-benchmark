@@ -14,8 +14,8 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
-      - name: Install dependencies
+          python-version: "3.11"
+      - name: Install linters
         run: |
           python -m pip install --upgrade pip
           pip install flake8 black isort
@@ -28,35 +28,25 @@ jobs:
       - name: Check imports with isort
         run: isort --check-only .
 
-  test-smoke:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
+          python-version: "3.11"
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install python-dotenv openai anthropic
-      - name: Run evaluation logic smoke test
+          pip install -r requirements.txt
+      - name: Unit & regression tests
         run: |
-          export PYTHONPATH=$PWD
-          python3 -c "from eval.run_benchmark import rule_based_faithfulness; print('Faithfulness check OK:', rule_based_faithfulness('', '', '', ''))"
-
-      - name: Unit tests
+          PYTHONPATH=$PWD pytest eval/test_evaluate.py -q
+      - name: Validate counterfactual pairs
         run: |
-          export PYTHONPATH=$PWD
-          pip install pytest
-          pytest eval/test_evaluate.py -q
-
-      # Re-derives every number asserted in README.md and paper/paper_draft.md from the
-      # committed data and fails the build if any of them drifts. This repository
-      # previously published figures that no longer matched its own CSVs; this is the
-      # guard against that recurring.
+          PYTHONPATH=$PWD python3 eval/validate_pairs.py
+          PYTHONPATH=$PWD python3 eval/audit_determinacy.py
       - name: Verify published claims
         run: |
-          export PYTHONPATH=$PWD
-          pip install pandas
-          NO_COLOR=1 python3 eval/reproduce.py
+          PYTHONPATH=$PWD NO_COLOR=1 python3 eval/reproduce.py

@@ -1,48 +1,29 @@
-# Local .terraform directories
-**/.terraform/*
-
-# .tfstate files
-*.tfstate
-*.tfstate.*
-
-# Crash log files
-crash.log
-crash.*.log
-
-# Exclude all .tfvars files, which are likely to contain sensitive data, such as
-# password, private keys, and other secrets. These should not be part of version
-# control as they are data points which are potentially sensitive and subject
-# to change depending on the environment.
-*.tfvars
-*.tfvars.json
-
-# Ignore override files as they are usually used to override resources locally and so
-# are not checked in
-override.tf
-override.tf.json
-*_override.tf
-*_override.tf.json
-
-# Include tfplan files to ignore the plan output of command: terraform plan -out=tfplan
-*tfplan*
-
-# Ignore CLI configuration files
-# Ignore CLI configuration files
-.terraformrc
-terraform.rc
-
-# Python and secrets
+# Environment & secrets
 .env
+.env.*
 *.env
+*.bak
+*.bak.*
+!.env.example
+
+# AI tool / IDE leftovers
+.claude/
+.agents/
+CLAUDE.md
+
+# Python virtual environments & caches
 venv/
+.venv/
 __pycache__/
 *.pyc
+.pytest_cache/
+*.egg-info/
 
-# Security Scans
+# Security scan outputs
 security/reports/*.json
 security/reports/*.txt
 
-# Personal documents — never commit a CV or contact details to a public research repo
+# Personal documents
 docs/Profile.pdf
 *_CV.pdf
 *_Resume.pdf

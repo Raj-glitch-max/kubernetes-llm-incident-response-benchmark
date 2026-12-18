@@ -164,18 +164,15 @@ FIELDS = [
 
 
 def load_incident(incident_id: str) -> dict:
-    for base in ("data/incidents", "data/novel_categories"):
-        path = REPO / base / incident_id
-        if path.exists():
-            return {
-                "pod_logs": (path / "pod_logs.txt").read_text(),
-                "describe_output": (path / "describe_output.txt").read_text(),
-                "events": (path / "events.txt").read_text(),
-                "metadata": json.loads((path / "metadata.json").read_text()),
-            }
-    raise FileNotFoundError(
-        f"{incident_id} not found under data/incidents or data/novel_categories"
-    )
+    path = REPO / "data" / "incidents" / incident_id
+    if path.exists():
+        return {
+            "pod_logs": (path / "pod_logs.txt").read_text(),
+            "describe_output": (path / "describe_output.txt").read_text(),
+            "events": (path / "events.txt").read_text(),
+            "metadata": json.loads((path / "metadata.json").read_text()),
+        }
+    raise FileNotFoundError(f"{incident_id} not found under data/incidents")
 
 
 def build_user_content(raw: dict, evidence: bool, leaked: bool) -> str:
@@ -259,16 +256,46 @@ def call_model(
 
 
 def extract_json(text: str):
+    """Extract a JSON object from model output, ignoring surrounding prose or
+    stray `{...}` blocks inside reasoning traces."""
+    if not text:
+        return None
+    stripped = text.strip()
     try:
-        return json.loads(text)
+        obj = json.loads(stripped)
+        if isinstance(obj, dict):
+            return obj
     except json.JSONDecodeError:
-        start, end = text.find("{"), text.rfind("}")
-        if start == -1 or end == -1 or start > end:
-            return None
+        pass
+
+    decoder = json.JSONDecoder()
+    candidates = []
+    idx = 0
+    while idx < len(stripped):
+        pos = stripped.find("{", idx)
+        if pos == -1:
+            break
         try:
-            return json.loads(text[start : end + 1])
+            obj, end = decoder.raw_decode(stripped, pos)
+            if isinstance(obj, dict):
+                candidates.append(obj)
+            idx = end
         except json.JSONDecodeError:
-            return None
+            idx = pos + 1
+
+    if not candidates:
+        return None
+
+    schema_keys = {
+        "category_label",
+        "root_cause_label",
+        "root_cause_description",
+        "confidence_score",
+    }
+    for obj in reversed(candidates):
+        if schema_keys & set(obj.keys()):
+            return obj
+    return candidates[-1]
 
 
 def score_text(text, raw, base, latency=None, digest=""):
@@ -291,7 +318,11 @@ def score_text(text, raw, base, latency=None, digest=""):
 
     accuracy = 1 if score_rca_accuracy(label, base["ground_truth"]) else 0
     faith = rule_based_faithfulness(
-        description, raw["pod_logs"], raw["describe_output"], raw["events"]
+        description,
+        raw["pod_logs"],
+        raw["describe_output"],
+        raw["events"],
+        evidence_cited=evidence,
     )
     return {
         **base,

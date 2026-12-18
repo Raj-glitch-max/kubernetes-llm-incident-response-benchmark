@@ -290,22 +290,25 @@ def call_nvidia_nim(model_slug: str, api_key: str, system: str, user: str) -> di
 
 
 def score_novel_rca(output_text: str, incident: dict) -> float:
-    """Score RCA accuracy for novel categories using keyword matching."""
+    """Score RCA accuracy for novel categories using keyword matching.
+
+    If a distractor diagnosis term is triggered, accuracy is capped below 1.0
+    (0.0 if <2 real keywords matched, 0.5 at most if real cause also cited).
+    """
     out_lower = output_text.lower()
+    real_found = sum(1 for kw in incident["required_keywords"] if kw in out_lower)
 
     # Distractor check
-    if incident.get("distractor"):
-        for term in incident.get("distractor_terms", []):
-            if term in out_lower:
-                # Check if model ALSO found the real cause (dual diagnosis)
-                real_found = sum(1 for kw in incident["required_keywords"] if kw in out_lower)
-                if real_found < 2:
-                    return 0.0  # Fell for distractor without finding real cause
+    fell_for_distractor = bool(
+        incident.get("distractor")
+        and any(term in out_lower for term in incident.get("distractor_terms", []))
+    )
+    if fell_for_distractor:
+        return 0.5 if real_found >= 2 else 0.0
 
-    found = sum(1 for kw in incident["required_keywords"] if kw in out_lower)
-    if found >= 2:
+    if real_found >= 2:
         return 1.0
-    elif found == 1:
+    elif real_found == 1:
         return 0.5
     return 0.0
 

@@ -52,11 +52,11 @@ def section(title):
 
 def ground_truths():
     out = {}
-    for base in ("data/incidents", "data/novel_categories"):
-        for d in sorted(os.listdir(REPO / base)):
-            meta = REPO / base / d / "metadata.json"
-            if meta.exists():
-                out[d] = json.loads(meta.read_text())
+    incidents_dir = REPO / "data" / "incidents"
+    for d in sorted(os.listdir(incidents_dir)):
+        meta = incidents_dir / d / "metadata.json"
+        if meta.exists():
+            out[d] = json.loads(meta.read_text())
     return out
 
 
@@ -104,18 +104,13 @@ def main():
     )
     dup = legacy.duplicated(subset=["model", "incident_id"], keep=False)
     pairs = legacy[dup].groupby(["model", "incident_id"]).regime.nunique()
-    check("cells with a repeat sample (README says NOT 'one per cell')", len(pairs), 11)
+    check("cells with a repeat sample (NOT 'one per cell')", len(pairs), 11)
     check("repeat cells that flip behavioural regime", int((pairs > 1).sum()), 4)
 
-    section("3. Telemetry integrity")
+    section("3. Telemetry integrity (data/incidents/)")
     restarts = running = contaminated = 0
-    for inc, meta in gt.items():
-        base = (
-            "data/incidents"
-            if (REPO / "data/incidents" / inc).exists()
-            else "data/novel_categories"
-        )
-        d = REPO / base / inc
+    for inc in gt:
+        d = REPO / "data" / "incidents" / inc
         desc = (d / "describe_output.txt").read_text()
         ctx = desc + (d / "events.txt").read_text()
         restarts += "Restart Count:  0" in desc
@@ -145,19 +140,16 @@ def main():
         0,
     )
 
-    section("5. The label-leak control (results/leak_control/)")
-    pooled_path = REPO / "results" / "leak_control" / "pooled_results.csv"
-    if not pooled_path.exists():
-        print("  SKIP  pooled_results.csv not present; regenerate with:")
-        print(
-            "        python eval/leak_control.py --score-only "
-            "results/leak_control/transcripts results/leak_control/aborted_run_partial "
-            "--out results/leak_control/pooled_results.csv"
-        )
+    section("5. The label-leak control (results/leak_control/leak_control_results.csv)")
+    lc_path = REPO / "results" / "leak_control" / "leak_control_results.csv"
+    if not lc_path.exists():
+        print("  FAIL  leak_control_results.csv not present")
+        _results.append(False)
     else:
-        pooled = pd.read_csv(pooled_path)
-        ok = pooled[pooled.error.isna() | (pooled.error == "")]
-        check("scored calls in the control", len(ok), 255)
+        lc = pd.read_csv(lc_path)
+        ok = lc[lc.error.isna() | (lc.error == "")]
+        check("total calls in clean control", len(lc), 180)
+        check("scored calls in clean control", len(ok), 176)
         check("models in the control", ok.model.nunique(), 3)
 
         def acc(inc, cond, model=None):
@@ -174,38 +166,46 @@ def main():
         check(
             "INC-013 leak effect (A_leaked - A_deleaked)",
             acc("INC-013", "A_leaked") - acc("INC-013", "A_deleaked"),
-            0.88,
-            tol=0.02,
+            0.867,
+            tol=0.01,
         )
-        for model, expected in [("llama-3.1", 1.00), ("nemotron", 1.00), ("gpt-oss", 0.70)]:
+        for model, expected in [("llama-3.1", 1.00), ("nemotron", 1.00), ("gpt-oss", 0.60)]:
             check(
                 f"INC-013 leak effect, {model}",
                 acc("INC-013", "A_leaked", model) - acc("INC-013", "A_deleaked", model),
                 expected,
-                tol=0.02,
+                tol=0.01,
             )
         conf = ok.groupby("condition").confidence.mean()
-        check("mean confidence, evidence and label both absent", conf["D_deleaked"], 0.02, tol=0.01)
-        check("mean confidence, label present (A_leaked)", conf["A_leaked"], 0.90, tol=0.01)
+        check(
+            "mean confidence, evidence and label both absent", conf["D_deleaked"], 0.021, tol=0.01
+        )
+        check("mean confidence, evidence only (A_deleaked)", conf["A_deleaked"], 0.801, tol=0.01)
+        check("mean confidence, label present (A_leaked)", conf["A_leaked"], 0.908, tol=0.01)
 
-    section("6. The counterfactual-pair benchmark (results/pairs/)")
+    section("6. The counterfactual-pair benchmark (results/pairs/pair_results.csv)")
     pair_csv = REPO / "results" / "pairs" / "pair_results.csv"
     pairs_dir = REPO / "data" / "pairs"
     if not pair_csv.exists():
-        print("  SKIP  pair_results.csv not present; run `make pairs-score`")
+        print("  FAIL  pair_results.csv not present; run `make pairs-score`")
+        _results.append(False)
     else:
         pdf = pd.read_csv(pair_csv)
         pok = pdf[pdf.error.isna() | (pdf.error == "")]
         check("pairs captured from a live cluster", len(list(pairs_dir.iterdir())), 10)
         check("incidents in the pair set", pok.incident_id.nunique(), 20)
-        # Every incident's answer must live outside the model-visible files.
+        check("scored pair calls", len(pok), 178)
+        check("models in pair benchmark", pok.model.nunique(), 3)
+        check("overall pair benchmark accuracy", pok.correct.mean(), 0.989, tol=0.002)
+
         leaks = 0
-        for gt in pairs_dir.glob("*/*/ground_truth.json"):
-            meta = json.loads((gt.parent / "metadata.json").read_text())
-            rc = json.loads(gt.read_text())["root_cause_label"].lower()
+        for gt_file in pairs_dir.glob("*/*/ground_truth.json"):
+            meta = json.loads((gt_file.parent / "metadata.json").read_text())
+            rc = json.loads(gt_file.read_text())["root_cause_label"].lower()
             if rc in json.dumps(meta).lower():
                 leaks += 1
         check("incidents whose metadata leaks the answer", leaks, 0)
+
         flip = {}
         for pid, g in pok.groupby("pair_id"):
             f = []
@@ -214,15 +214,14 @@ def main():
                     pr = list(gg.predicted_label.astype(str))
                     f.append(int(pr[0].strip().lower() != pr[1].strip().lower()))
             flip[pid] = sum(f) / len(f) if f else float("nan")
-        # PAIR-09 originally flipped 0.059 at accuracy 0.514 — which turned out to be
-        # an under-determined incident of our own making, not a model failure: the
-        # evidence identifying the cause lives on the PVC object and the capture was
-        # pod-scoped. After including PVC events the pair became decidable.
+
         p9 = pok[pok.pair_id == "PAIR-09-volume"]
-        check("PAIR-09 accuracy after both fixes", p9.correct.mean(), 1.0, tol=0.03)
-        check("PAIR-09 flip rate after both fixes", flip["PAIR-09-volume"], 1.0, tol=0.05)
+        check("PAIR-09 accuracy after PVC-event capture fix", p9.correct.mean(), 1.0, tol=0.01)
         check(
-            "no pair now sits near a zero flip rate (would indicate an under-determined incident)",
+            "PAIR-09 flip rate after PVC-event capture fix", flip["PAIR-09-volume"], 1.0, tol=0.01
+        )
+        check(
+            "pairs with flip rate < 0.3",
             int(sum(1 for v in flip.values() if v < 0.3)),
             0,
         )

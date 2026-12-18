@@ -6,11 +6,11 @@ build-backend = "setuptools.build_meta"
 name = "k8s-llm-rca-bench"
 version = "0.1.0"
 authors = [
-  { name="Raj", email="raj@example.com" }
+  { name = "Raj Patil" }
 ]
-description = "A Kubernetes LLM Root Cause Analysis Benchmark"
+description = "Counterfactual benchmark for evidence-grounded Kubernetes root-cause analysis"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 classifiers = [
     "Programming Language :: Python :: 3",
     "License :: OSI Approved :: MIT License",
@@ -19,12 +19,14 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
-    "openai>=1.0.0",
-    "anthropic>=0.18.0",
     "python-dotenv>=1.0.0",
-    "httpx>=0.25.0",
-    "pandas>=2.0.0",
-    "matplotlib>=3.7.0",
+    "openai>=1.50.0",
+    "anthropic>=0.40.0",
+    "httpx>=0.27.0",
+    "pandas>=2.2.0",
+    "numpy>=2.0.0",
+    "scipy>=1.13.0",
+    "matplotlib>=3.9.0",
 ]
 
 [project.optional-dependencies]
@@ -32,7 +34,7 @@ dev = [
     "black",
     "flake8",
     "isort",
-    "pytest",
+    "pytest>=8.0.0",
 ]
 
 [project.urls]
@@ -41,7 +43,7 @@ dev = [
 
 [tool.black]
 line-length = 100
-target-version = ['py39']
+target-version = ['py311']
 
 [tool.isort]
 profile = "black"

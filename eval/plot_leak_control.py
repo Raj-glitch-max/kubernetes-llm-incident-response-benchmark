@@ -2,7 +2,7 @@
 """
 eval/plot_leak_control.py — the one figure that carries the paper's primary result.
 
-Reads results/leak_control/pooled_results.csv and renders figures/leak_control.png.
+Reads results/leak_control/leak_control_results.csv and renders figures/leak_control.png.
 No API calls. Regenerate any time with: make figure
 
 Design intent: the finding is a 2x2 interaction — accuracy tracks the *label* and is
@@ -40,14 +40,14 @@ SHORT = {
 
 
 def main():
-    src = REPO / "results" / "leak_control" / "pooled_results.csv"
+    src = REPO / "results" / "leak_control" / "leak_control_results.csv"
     if not src.exists():
         sys.exit(f"missing {src} — run `make leak-control` first")
     df = pd.read_csv(src)
     df = df[(df.error.isna()) | (df.error == "")]
     df = df[df.incident_id == "INC-013"]  # the only cell free of enum and base-rate confounds
     if df.empty:
-        sys.exit("no INC-013 rows in pooled results")
+        sys.exit("no INC-013 rows in leak_control_results.csv")
 
     models = [m for m in SHORT if m in set(df.model)]
     panels = [

@@ -135,15 +135,22 @@ def build_prompt(inc):
     )
 
 
+MIN_SPAN_LEN = 8
+
+
 def score_spans(cited, inc):
-    """Precision: fraction of cited strings that really occur in the telemetry.
+    """Precision: fraction of cited strings (>= 8 chars) that occur in the telemetry.
     Recall: fraction of gold discriminating spans the model actually cited.
     Exact substring matching — deterministic, no judge model."""
     telemetry = f"{inc['logs']}\n{inc['describe']}\n{inc['events']}"
     norm = " ".join(telemetry.split()).lower()
     if not cited:
         return 0.0, 0.0
-    grounded = sum(1 for c in cited if c.strip() and " ".join(c.split()).lower() in norm)
+    grounded = sum(
+        1
+        for c in cited
+        if len(" ".join(c.split())) >= MIN_SPAN_LEN and " ".join(c.split()).lower() in norm
+    )
     precision = grounded / len(cited)
 
     gold = [s["text"] for s in inc["truth"]["gold_evidence_spans"]]

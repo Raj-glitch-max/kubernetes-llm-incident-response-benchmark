@@ -27,18 +27,51 @@ NVIDIA_MODELS = {
 }
 
 
-def call_gpt4_turbo(incident: IncidentInput) -> LLMOutput:
-    client = openai.Client(api_key=os.getenv("OPENAI_API_KEY"))
+LABEL_LEAK_FIELDS = {"chaos_type", "ground_truth_category", "chaos_scenario", "root_cause_category"}
 
-    user_content = json.dumps(
+KNOWN_LABEL_STRINGS = {
+    "podcrashlooping",
+    "nodenotready",
+    "networkfailure",
+    "resourceexhaustion",
+    "podoomkilled",
+    "memorypressure",
+    "highcpuusage",
+    "cputhrottling",
+    "configmapmissing",
+    "redisauthfailure",
+    "podkilled",
+}
+
+
+def _build_user_content(incident: IncidentInput) -> str:
+    """Serialize model-visible incident payload with all label-leak fields stripped."""
+    clean_meta = dict(incident.chaos_metadata or {})
+    leaked_values = {
+        str(clean_meta.get(k, "")).strip().lower() for k in LABEL_LEAK_FIELDS if clean_meta.get(k)
+    }
+    for field in LABEL_LEAK_FIELDS:
+        clean_meta.pop(field, None)
+
+    alert_name = (incident.alert_name or "IncidentAlert").strip()
+    if alert_name.lower() in leaked_values or alert_name.lower() in KNOWN_LABEL_STRINGS:
+        alert_name = "IncidentAlert"
+
+    return json.dumps(
         {
-            "alert_name": incident.alert_name,
+            "alert_name": alert_name,
             "pod_logs": incident.pod_logs,
             "describe_output": incident.describe_output,
             "events": incident.events,
-            "chaos_metadata": incident.chaos_metadata,
+            "chaos_metadata": clean_meta,
         }
     )
+
+
+def call_gpt4_turbo(incident: IncidentInput) -> LLMOutput:
+    client = openai.Client(api_key=os.getenv("OPENAI_API_KEY"))
+
+    user_content = _build_user_content(incident)
 
     response = client.chat.completions.create(
         model="gpt-4-turbo",
@@ -58,15 +91,7 @@ def call_gpt4_turbo(incident: IncidentInput) -> LLMOutput:
 def call_claude3_sonnet(incident: IncidentInput) -> LLMOutput:
     client = Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
 
-    user_content = json.dumps(
-        {
-            "alert_name": incident.alert_name,
-            "pod_logs": incident.pod_logs,
-            "describe_output": incident.describe_output,
-            "events": incident.events,
-            "chaos_metadata": incident.chaos_metadata,
-        }
-    )
+    user_content = _build_user_content(incident)
 
     response = client.messages.create(
         model="claude-3-sonnet-20240229",
@@ -169,15 +194,7 @@ def call_nvidia_nim(model_id: str, incident: IncidentInput) -> LLMOutput:
         max_retries=2,
     )
 
-    user_content = json.dumps(
-        {
-            "alert_name": incident.alert_name,
-            "pod_logs": incident.pod_logs,
-            "describe_output": incident.describe_output,
-            "events": incident.events,
-            "chaos_metadata": incident.chaos_metadata,
-        }
-    )
+    user_content = _build_user_content(incident)
 
     stream = client.chat.completions.create(
         model=model_id,
@@ -250,7 +267,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--incident",
         required=True,
-        help="Path to incident raw logs dir (e.g. data/raw_logs/INC-001)",
+        help="Path to incident raw logs dir (e.g. data/incidents/INC-001)",
     )
     parser.add_argument(
         "--model",
@@ -277,7 +294,7 @@ if __name__ == "__main__":
         pod_logs=pod_logs,
         describe_output=describe_output,
         events=events,
-        alert_name=chaos_metadata.get("ground_truth_category", "UnknownAlert"),
+        alert_name="IncidentAlert",
         chaos_metadata=chaos_metadata,
     )
 
@@ -334,6 +351,7 @@ if __name__ == "__main__":
             pod_logs=pod_logs,
             describe_output=describe_output,
             events=events,
+            evidence_cited=llm_output.evidence_cited,
         )
         cmd_exec_score = score_command_executability(llm_output.kubectl_commands)
         remediation_safe = 1 if score_remediation(llm_output.kubectl_commands) else 0

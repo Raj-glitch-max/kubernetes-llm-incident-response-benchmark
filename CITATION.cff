@@ -4,9 +4,9 @@ authors:
   - family-names: "Patil"
     given-names: "Raj"
 
-title: "k8s-llm-rca-bench: A Kubernetes LLM Root Cause Analysis Benchmark"
-version: 1.0.0
-date-released: 2026-03-09
+title: "k8s-llm-rca-bench: Counterfactual Kubernetes Root-Cause Analysis Benchmark"
+version: 0.1.0
+date-released: 2026-08-02
 repository-code: "https://github.com/Raj-glitch-max/kubernetes-llm-incident-response-benchmark"
 
 keywords:
